@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>0 - Cave Diving Simulator</title>
+<meta name="description" content="Creature Egg">
+<link rel="canonical" href="https://nakaz4096.github.io/obsidian-shared-notes/notes/jacf2zjc.html">
+<meta property="og:url" content="https://nakaz4096.github.io/obsidian-shared-notes/notes/jacf2zjc.html">
+
+<link rel="icon" type="image/png" href="https://cmdspace.work/assets/logos/cmds-logo-round.png">
+<link rel="apple-touch-icon" href="https://cmdspace.work/assets/logos/cmds-logo-round.png">
+
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="CMDSPACE">
+<meta property="og:title" content="0 - Cave Diving Simulator">
+<meta property="og:description" content="Creature Egg">
+<meta property="og:image" content="https://share.cmdspace.work/assets/og/og-share.png">
+<meta property="og:image:secure_url" content="https://share.cmdspace.work/assets/og/og-share.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="CMDS Share — 0 - Cave Diving Simulator">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ko_KR">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="0 - Cave Diving Simulator">
+<meta name="twitter:description" content="Creature Egg">
+<meta name="twitter:image" content="https://share.cmdspace.work/assets/og/og-share.png">
+
+<script>
+(function(){try{var f='';if(f){document.documentElement.dataset.theme=f;return;}var t=localStorage.getItem('cmds-theme');if(t){document.documentElement.dataset.theme=t;}else if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){document.documentElement.dataset.theme='dark';}else{document.documentElement.dataset.theme='light';}}catch(e){}})();
+</script>
+
+<style>
+:root {
+	--max: 750px;
+	--text: #1a1a1a;
+	--muted: #666;
+	--bg: #fff;
+	--accent: #134538;
+	--accent-light: #1a5c4a;
+	--accent-on: #fff;
+	--border: #e5e5e5;
+	--code-bg: #f5f5f5;
+	--card-bg: #fff;
+	--pre-bg: #f5f6f4;
+	--pre-fg: #24292e;
+	--graph-note: #22896a;
+	--callout-tint: 10%;
+}
+[data-theme="dark"] {
+	--text: #f2f4f3;
+	--muted: #9aa39d;
+	--bg: #06080a;
+	--accent: #E985A2;
+	--accent-light: #F4A4B8;
+	--accent-on: #1a0f14;
+	--border: #1a231f;
+	--code-bg: #161c19;
+	--card-bg: #0d1411;
+	--pre-bg: #0a0d0b;
+	--pre-fg: #e0e0e0;
+	--graph-note: #2fb488;
+	--callout-tint: 16%;
+}
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme="light"]) {
+	--text: #f2f4f3;
+	--muted: #9aa39d;
+	--bg: #06080a;
+	--accent: #E985A2;
+	--accent-light: #F4A4B8;
+	--accent-on: #1a0f14;
+	--border: #1a231f;
+	--code-bg: #161c19;
+	--card-bg: #0d1411;
+	--pre-bg: #0a0d0b;
+	--pre-fg: #e0e0e0;
+	--graph-note: #2fb488;
+	--callout-tint: 16%;
+	}
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { color-scheme: light dark; scroll-behavior: smooth; }
+html, body { overflow-x: hidden; }
+body {
+	font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Pretendard Variable', 'Pretendard', 'Apple SD Gothic Neo', 'Segoe UI', system-ui, sans-serif;
+	color: var(--text); background: var(--bg); line-height: 1.75;
+	font-size: 16px; -webkit-font-smoothing: antialiased;
+	transition: background-color .2s, color .2s;
+}
+
+.side-tools {
+	position: fixed; top: 1rem; right: 1rem; z-index: 100;
+	display: flex; flex-direction: column; gap: 0.5rem;
+}
+.tool-btn {
+	width: 36px; height: 36px;
+	background: var(--card-bg);
+	border: 1px solid var(--border);
+	border-radius: 50%;
+	cursor: pointer;
+	display: grid; place-items: center;
+	color: var(--text);
+	transition: border-color .15s, background .15s, color .15s;
+}
+.tool-btn[hidden] { display: none; }
+.tool-btn:hover { border-color: var(--accent); }
+.tool-btn.active { border-color: var(--accent); color: var(--accent); }
+.tool-btn svg { width: 16px; height: 16px; }
+
+.side-panel {
+	position: fixed; top: 1rem; right: 4rem; z-index: 99;
+	width: 280px; max-height: calc(100vh - 2rem);
+	overflow-y: auto;
+	background: var(--card-bg);
+	border: 1px solid var(--border);
+	border-radius: 12px;
+	padding: 1rem 1.1rem;
+	display: none;
+	box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+}
+.side-panel.open { display: block; }
+.panel-head {
+	display: flex; align-items: center; justify-content: space-between;
+	margin-bottom: 0.6rem;
+}
+.panel-head h3 {
+	font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+	letter-spacing: 0.08em; color: var(--muted);
+}
+.pin-btn {
+	background: none; border: none; cursor: pointer; color: var(--muted);
+	width: 22px; height: 22px; display: grid; place-items: center;
+	border-radius: 5px;
+}
+.pin-btn:hover { color: var(--accent); background: var(--code-bg); }
+.pin-btn svg { width: 13px; height: 13px; }
+.g-controls { display: flex; gap: 2px; align-items: center; }
+
+/* docked mode: persistent right sidebar — TOC on top (scrolls), graph fills the rest */
+body.cmds-docked { padding-right: 312px; }
+body.cmds-docked .side-tools { right: calc(312px + 1rem); }
+body.cmds-docked #tocToggle, body.cmds-docked #graphToggle { display: none; }
+body.cmds-docked .pin-btn { color: var(--accent); }
+.side-dock {
+	position: fixed; top: 0; right: 0; bottom: 0; width: 312px; z-index: 98;
+	background: var(--card-bg); border-left: 1px solid var(--border);
+	display: flex; flex-direction: column;
+}
+.side-dock[hidden] { display: none; }
+.side-dock .side-panel {
+	position: static; display: block; width: auto; max-height: none;
+	border: none; border-radius: 0; box-shadow: none;
+}
+.side-dock #tocPanel { flex: 0 1 auto; min-height: 120px; max-height: 58%; overflow-y: auto; }
+.side-dock #graphPanel {
+	flex: 1 1 auto; min-height: 220px; overflow: hidden;
+	border-top: 1px solid var(--border);
+	display: flex; flex-direction: column;
+}
+.side-dock #graphPanel canvas { flex: 1; min-height: 0; }
+#graphCanvas { touch-action: none; cursor: grab; }
+#graphCanvas.dragging { cursor: grabbing; }
+#graphCanvas.on-node { cursor: pointer; }
+#tocList { display: flex; flex-direction: column; gap: 2px; }
+#tocList a {
+	color: var(--text); text-decoration: none; font-size: 0.82rem;
+	line-height: 1.4; padding: 0.25rem 0.5rem; border-radius: 6px;
+	display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+#tocList a:hover { background: var(--code-bg); color: var(--accent); }
+#tocList a.active { background: var(--code-bg); color: var(--accent); font-weight: 600; }
+#tocList a.toc-h2 { padding-left: 1.1rem; }
+#tocList a.toc-h3 { padding-left: 1.7rem; font-size: 0.78rem; color: var(--muted); }
+#tocList a.toc-h4 { padding-left: 2.3rem; font-size: 0.78rem; color: var(--muted); }
+#graphCanvas { width: 100%; display: block; }
+.graph-legend {
+	display: flex; gap: 0.9rem; margin-top: 0.5rem;
+	font-size: 0.7rem; color: var(--muted);
+}
+.graph-legend span::before {
+	content: ''; display: inline-block; width: 8px; height: 8px;
+	border-radius: 50%; margin-right: 4px;
+}
+.graph-legend .lg-link::before { background: var(--graph-note); }
+.graph-legend .lg-tag::before { background: #E985A2; }
+
+main {
+	max-width: var(--max); margin: 0 auto; padding: 4rem 1.5rem 3rem;
+}
+
+
+#note-content { font-size: 1rem; overflow-wrap: break-word; }
+#note-content h1, #note-content h2, #note-content h3,
+#note-content h4, #note-content h5, #note-content h6 {
+	font-weight: 700; letter-spacing: -0.02em; line-height: 1.3;
+	margin: 2rem 0 0.75rem; scroll-margin-top: 1.5rem;
+}
+#note-content h1 { font-size: 1.85rem; margin-top: 2.4rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border); }
+#note-content h2 { font-size: 1.4rem; margin-top: 2.2rem; }
+#note-content h3 { font-size: 1.18rem; }
+#note-content h4 { font-size: 1.06rem; color: var(--text); margin-top: 1.8rem; }
+#note-content h5 { font-size: 0.98rem; color: var(--text); }
+#note-content h6 { font-size: 0.9rem; color: var(--muted); }
+#note-content p { margin: 0.85rem 0; }
+#note-content ul, #note-content ol { margin: 0.85rem 0 0.85rem 1.4rem; }
+#note-content li { margin: 0.35rem 0; }
+#note-content li > ul, #note-content li > ol { margin: 0.25rem 0 0.25rem 1.2rem; }
+#note-content a {
+	color: var(--accent); text-decoration: none;
+	border-bottom: 1px solid transparent; transition: border-color .15s;
+}
+#note-content a:hover { border-bottom-color: var(--accent); }
+#note-content code {
+	background: var(--code-bg); padding: 0.18em 0.45em; border-radius: 6px;
+	font-size: 0.86em; font-family: 'SF Mono', 'Menlo', monospace;
+}
+#note-content pre {
+	background: var(--pre-bg); color: var(--pre-fg);
+	border: 1px solid var(--border);
+	padding: 1rem; border-radius: 12px;
+	overflow-x: auto; font-size: 0.85rem; line-height: 1.6;
+	font-family: 'SF Mono', 'Menlo', monospace; margin: 1rem 0;
+	position: relative;
+}
+#note-content pre code { background: transparent; padding: 0; font-size: 1em; }
+#note-content pre[data-lang]::before {
+	content: attr(data-lang);
+	position: absolute; top: 7px; left: 12px;
+	font-size: 0.66rem; font-weight: 600; letter-spacing: 0.05em;
+	color: var(--muted); opacity: 0.75; text-transform: lowercase;
+	font-family: -apple-system, sans-serif;
+}
+#note-content pre[data-lang] { padding-top: 1.9rem; }
+#note-content blockquote {
+	border-left: 3px solid var(--accent); padding: 0.5rem 1rem;
+	margin: 1rem 0; color: var(--muted); background: var(--code-bg);
+	border-radius: 0 8px 8px 0;
+}
+#note-content img { max-width: 100%; height: auto; border-radius: 8px; margin: 1rem 0; }
+/* YouTube embeds fill the column at 16:9 (Obsidian's fixed 600×350 box letterboxes on phones) */
+#note-content iframe.external-embed[src*="youtube"] {
+	display: block; width: 100%; height: auto; aspect-ratio: 16 / 9;
+	border: 0; border-radius: 8px; margin: 1rem 0;
+}
+#note-content table {
+	border-collapse: collapse; margin: 1rem 0;
+	font-size: 0.9rem;
+	/* wide tables scroll inside themselves instead of panning the page */
+	display: block; width: max-content; min-width: 60%; max-width: 100%;
+	overflow-x: auto;
+}
+#note-content th, #note-content td {
+	border: none; border-bottom: 1px solid var(--border);
+	padding: 0.65rem 0.9rem; text-align: left; vertical-align: top;
+}
+#note-content th { font-weight: 700; font-size: 0.85rem; color: var(--muted); border-bottom-width: 2px; }
+#note-content tr:last-child td { border-bottom: none; }
+#note-content hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+#note-content mark { background: rgba(233,133,162,0.25); padding: 0 0.2rem; border-radius: 3px; }
+/* callouts: tinted with their own color (no left accent bar). The title mixes the callout color with the
+   body text color, so it darkens on light palettes and lightens on dark ones (>= 4.8:1 on every palette). */
+#note-content .callout {
+	--co: var(--accent);
+	background: var(--code-bg);
+	background: color-mix(in srgb, var(--co) var(--callout-tint, 10%), var(--bg));
+	border: 1px solid var(--border);
+	border: 1px solid color-mix(in srgb, var(--co) 24%, var(--bg));
+	border-radius: 10px; padding: 0.95rem 1.1rem; margin: 1.1rem 0;
+}
+#note-content .callout-title {
+	display: flex; align-items: center; gap: 0.5em;
+	font-weight: 700; margin: 0;
+	color: var(--co);
+	color: color-mix(in srgb, var(--co) 50%, var(--text));
+}
+#note-content .callout-icon { display: flex; align-items: center; flex-shrink: 0; }
+#note-content .callout-icon svg, #note-content .callout-title > svg {
+	width: 1.1em; height: 1.1em;
+}
+#note-content .callout-title-inner { line-height: 1.45; }
+#note-content .callout-fold { display: none; }
+#note-content .callout.is-collapsible > .callout-title { cursor: pointer; }
+#note-content .callout.is-collapsible .callout-fold {
+	display: flex; margin-left: auto; color: var(--muted); transition: transform .15s;
+}
+#note-content .callout.is-collapsed .callout-fold { transform: rotate(-90deg); }
+#note-content .callout-fold svg { width: 1em; height: 1em; }
+#note-content .callout-content > :first-child { margin-top: 0.45rem; }
+#note-content .callout-content > :last-child { margin-bottom: 0.1rem; }
+#note-content .callout[data-callout="abstract"], #note-content .callout[data-callout="summary"], #note-content .callout[data-callout="tldr"] { --co: #2a9aa8; }
+#note-content .callout[data-callout="info"], #note-content .callout[data-callout="note"], #note-content .callout[data-callout="todo"] { --co: var(--accent); }
+#note-content .callout[data-callout="tip"], #note-content .callout[data-callout="hint"], #note-content .callout[data-callout="important"] { --co: #2e9d7c; }
+#note-content .callout[data-callout="success"], #note-content .callout[data-callout="check"], #note-content .callout[data-callout="done"] { --co: #3c9a55; }
+#note-content .callout[data-callout="question"], #note-content .callout[data-callout="help"], #note-content .callout[data-callout="faq"] { --co: #c28a2c; }
+#note-content .callout[data-callout="warning"], #note-content .callout[data-callout="caution"], #note-content .callout[data-callout="attention"] { --co: #d0742e; }
+#note-content .callout[data-callout="danger"], #note-content .callout[data-callout="error"], #note-content .callout[data-callout="failure"], #note-content .callout[data-callout="fail"], #note-content .callout[data-callout="missing"], #note-content .callout[data-callout="bug"] { --co: #d24b4b; }
+#note-content .callout[data-callout="example"] { --co: #7d63cc; }
+#note-content .callout[data-callout="quote"], #note-content .callout[data-callout="cite"] { --co: var(--muted); }
+#note-content .internal-link {
+	color: var(--accent); border-bottom: 1px dashed var(--accent); cursor: help;
+}
+
+
+#note-content .cmds-props {
+	margin: 0 0 2rem; border: 1px solid var(--border); border-radius: 10px;
+	font-size: 0.875rem; line-height: 1.5;
+}
+#note-content .cmds-props > summary {
+	display: flex; align-items: center; gap: 0.4rem;
+	padding: 0.5rem 0.8rem; cursor: pointer; list-style: none; user-select: none;
+	color: var(--muted); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.02em;
+	border-radius: 9px; transition: color .15s;
+}
+#note-content .cmds-props > summary::-webkit-details-marker { display: none; }
+#note-content .cmds-props > summary:hover { color: var(--text); }
+#note-content .cmds-props > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#note-content .cmds-props-chevron {
+	width: 0.95rem; height: 0.95rem; flex-shrink: 0;
+	transform: rotate(-90deg); transition: transform .15s;
+}
+#note-content .cmds-props[open] > summary .cmds-props-chevron { transform: none; }
+#note-content .cmds-props-count {
+	min-width: 1.35rem; padding: 0 0.4rem; border-radius: 999px; text-align: center;
+	font-size: 0.7rem; font-weight: 600; background: var(--code-bg);
+}
+#note-content .cmds-props-list {
+	display: grid; grid-template-columns: fit-content(30%) minmax(0, 1fr); column-gap: 1.25rem;
+	margin: 0 0.8rem; padding: 0.15rem 0 0.45rem; border-top: 1px solid var(--border);
+}
+#note-content .cmds-prop { display: contents; }
+#note-content .cmds-prop-key, #note-content .cmds-prop-value { padding: 0.38rem 0; overflow-wrap: anywhere; }
+#note-content .cmds-prop + .cmds-prop > div {
+	border-top: 1px solid var(--border);
+	border-top: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+}
+#note-content .cmds-prop-key { min-width: 5.5rem; color: var(--muted); }
+#note-content .cmds-prop-value { min-width: 0; color: var(--text); }
+#note-content .cmds-prop-value code { font-size: 0.82em; }
+#note-content .cmds-prop-check {
+	display: inline-flex; align-items: center; justify-content: center; vertical-align: -0.16em;
+	width: 1.05em; height: 1.05em; border: 1.5px solid var(--muted); border-radius: 4px;
+}
+#note-content .cmds-prop-check.is-on { background: var(--accent); border-color: var(--accent); color: var(--accent-on); }
+#note-content .cmds-prop-check svg { width: 0.78em; height: 0.78em; }
+#note-content .cmds-prop-pill {
+	display: inline-block; margin: 0.08rem 0.3rem 0.08rem 0; padding: 0.02rem 0.55rem;
+	border-radius: 999px; background: var(--code-bg); font-size: 0.8rem;
+}
+#note-content .cmds-prop-pill.is-tag {
+	color: var(--accent); background: color-mix(in srgb, var(--accent) 11%, transparent);
+}
+.cmds-doc-header:has(+ #note-content > .cmds-props:first-child) { margin-bottom: 1.25rem; }
+@media (max-width: 560px) {
+	#note-content .cmds-props-list { grid-template-columns: minmax(0, 1fr); }
+	#note-content .cmds-prop-key { padding-bottom: 0; font-size: 0.78rem; }
+	#note-content .cmds-prop-value { padding-top: 0.1rem; }
+	#note-content .cmds-prop + .cmds-prop > .cmds-prop-value { border-top: none; }
+}
+@media print {
+	#note-content .cmds-props > summary { display: none; }
+	#note-content .cmds-props:not([open]) { display: none; }
+}
+
+#note-content pre { position: relative; }
+.code-copy {
+	position: absolute; top: 8px; right: 8px;
+	width: 28px; height: 28px; border-radius: 6px;
+	background: color-mix(in srgb, var(--card-bg) 92%, transparent);
+	backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+	border: 1px solid var(--border);
+	box-shadow: 0 1px 5px rgba(0, 0, 0, 0.18);
+	color: var(--muted); cursor: pointer;
+	display: grid; place-items: center;
+	opacity: 0; transition: opacity .15s, color .15s, border-color .15s;
+}
+#note-content pre:hover .code-copy, .code-copy.copied { opacity: 1; }
+.code-copy:hover, .code-copy.copied { color: var(--accent); border-color: var(--accent); }
+.code-copy svg { width: 14px; height: 14px; }
+.h-anchor {
+	margin-left: 0.4rem; opacity: 0; color: var(--muted);
+	border-bottom: none !important; transition: opacity .15s, color .15s;
+}
+.h-anchor svg { width: 0.75em; height: 0.75em; }
+.h-anchor:hover { color: var(--accent); }
+#note-content h1:hover .h-anchor, #note-content h2:hover .h-anchor,
+#note-content h3:hover .h-anchor, #note-content h4:hover .h-anchor { opacity: 0.75; }
+.mermaid-container { margin: 1rem 0; overflow-x: auto; text-align: center; }
+.mermaid-container svg { max-width: 100%; height: auto; }
+.mermaid-container pre { text-align: left; }
+
+/* ── title heading ── */
+.cmds-doc-header { margin: 0 0 2rem; }
+.cmds-doc-kind {
+	display: inline-block; margin-bottom: 0.7rem;
+	font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+	color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent);
+	border-radius: 999px; padding: 0.2rem 0.65rem;
+}
+.cmds-doc-title {
+	font-size: clamp(1.9rem, 4.2vw, 2.6rem); font-weight: 800;
+	letter-spacing: -0.03em; line-height: 1.18; text-wrap: balance;
+}
+#note-content > :first-child, #note-content > .markdown-preview-sizer > :first-child { margin-top: 0; }
+
+/* ── wide layout (drawings, canvases, bases) ── */
+body.cmds-layout-wide { --max: 1320px; }
+body.cmds-layout-wide main { padding-top: 3.5rem; }
+
+/* ── Excalidraw ── */
+.cmds-excalidraw { margin: 0; }
+.cmds-excalidraw > svg {
+	border-radius: 14px; border: 1px solid var(--border);
+	box-shadow: 0 1px 2px rgba(0,0,0,0.05), 0 12px 32px rgba(0,0,0,0.10);
+}
+
+/* ── JSON Canvas ── */
+:root {
+	--cv-c1: #e93147; --cv-c2: #ec7500; --cv-c3: #e0ac00;
+	--cv-c4: #08b94e; --cv-c5: #00bfbc; --cv-c6: #7852ee;
+}
+.cmds-canvas {
+	position: relative; overflow: hidden; touch-action: none;
+	border: 1px solid var(--border); border-radius: 14px; height: 70vh; min-height: 320px;
+	background-color: var(--bg);
+	background-image: radial-gradient(circle, color-mix(in srgb, var(--muted) 35%, transparent) 1px, transparent 1.2px);
+	background-size: 22px 22px;
+	cursor: grab; user-select: none;
+}
+.cmds-canvas.dragging { cursor: grabbing; }
+.cmds-canvas:fullscreen { border-radius: 0; border: none; height: 100vh; }
+.cmds-canvas-world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.cmds-canvas-empty { padding: 2rem; color: var(--muted); text-align: center; }
+.cv-group {
+	position: absolute; border-radius: 14px;
+	border: 2px solid var(--node-color, color-mix(in srgb, var(--muted) 45%, transparent));
+	background: color-mix(in srgb, var(--node-color, var(--muted)) 7%, transparent);
+}
+.cv-group-label {
+	position: absolute; bottom: 100%; left: 0; margin-bottom: 6px;
+	font-size: 1.05rem; font-weight: 700; color: var(--node-color, var(--muted));
+	white-space: nowrap;
+}
+.cv-edges { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.cv-edge path { fill: none; stroke: var(--edge-color, var(--muted)); stroke-width: 2.5; stroke-linecap: round; }
+.cv-edge polygon { fill: var(--edge-color, var(--muted)); stroke: var(--edge-color, var(--muted)); stroke-width: 1; stroke-linejoin: round; }
+.cv-edge-label {
+	position: absolute; transform: translate(-50%, -50%);
+	font-size: 0.8rem; font-weight: 600; padding: 0.15rem 0.55rem; border-radius: 6px;
+	background: var(--bg); color: var(--edge-color, var(--muted));
+	border: 1px solid color-mix(in srgb, var(--edge-color, var(--muted)) 40%, var(--border));
+	white-space: nowrap;
+}
+.cv-node {
+	position: absolute; display: flex; flex-direction: column;
+	border-radius: 12px; overflow: visible;
+	border: 2px solid var(--node-color, var(--border));
+	background: color-mix(in srgb, var(--node-color, transparent) 9%, var(--card-bg));
+	box-shadow: 0 1px 2px rgba(0,0,0,0.06), 0 6px 18px rgba(0,0,0,0.06);
+}
+.cv-body {
+	flex: 1; min-height: 0; overflow: auto; padding: 0.9rem 1.1rem;
+	font-size: 0.95rem; line-height: 1.6; user-select: text; cursor: auto;
+	border-radius: 10px; overscroll-behavior: contain;
+}
+#note-content .cv-body > :first-child { margin-top: 0 !important; }
+#note-content .cv-body > :last-child { margin-bottom: 0 !important; }
+#note-content .cv-body h1 { font-size: 1.45rem; border: none; padding: 0; margin: 0.6rem 0 0.4rem; }
+#note-content .cv-body h2 { font-size: 1.2rem; margin: 0.6rem 0 0.4rem; }
+#note-content .cv-body h3, #note-content .cv-body h4 { font-size: 1.02rem; margin: 0.5rem 0 0.3rem; }
+#note-content .cv-body .h-anchor { display: none; }
+.cv-file-label {
+	position: absolute; bottom: 100%; left: 2px; margin-bottom: 4px;
+	font-size: 0.78rem; font-weight: 600; color: var(--muted);
+	white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+}
+.cv-image { background: transparent; box-shadow: none; border-color: transparent; }
+.cv-image img { width: 100%; height: 100%; object-fit: contain; border-radius: 10px; }
+.cv-body .cmds-excalidraw { border: none; padding: 0; background: transparent; }
+.cv-missing { color: var(--muted); font-style: italic; display: grid; place-items: center; }
+.cv-link-card {
+	flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 0.3rem;
+	padding: 1rem 1.2rem; text-decoration: none; color: var(--text); cursor: pointer; min-height: 0;
+}
+.cv-link-host { font-weight: 700; font-size: 1rem; color: var(--accent); }
+.cv-link-url { font-size: 0.78rem; color: var(--muted); word-break: break-all; overflow: hidden; }
+.cmds-canvas-ui {
+	position: absolute; right: 12px; bottom: 12px; z-index: 2;
+	display: flex; gap: 4px; padding: 4px; border-radius: 10px;
+	background: color-mix(in srgb, var(--card-bg) 88%, transparent);
+	border: 1px solid var(--border); backdrop-filter: blur(8px);
+}
+.cmds-canvas-ui button {
+	width: 30px; height: 30px; border: none; border-radius: 7px; cursor: pointer;
+	background: transparent; color: var(--text); display: grid; place-items: center;
+}
+.cmds-canvas-ui button:hover { background: var(--code-bg); color: var(--accent); }
+.cmds-canvas-ui svg { width: 15px; height: 15px; }
+.cmds-canvas-hint {
+	position: absolute; left: 12px; bottom: 12px; z-index: 2;
+	font-size: 0.72rem; color: var(--muted); pointer-events: none;
+	background: color-mix(in srgb, var(--card-bg) 80%, transparent); padding: 0.2rem 0.5rem; border-radius: 6px;
+}
+
+/* ── Bases ── */
+/* Fit (default): Obsidian-like single-line rows, columns sized to content,
+   long values truncated. Wrap: values wrap at a readable width. Viewers can
+   drag column edges (fixed widths) and click a row to expand it. */
+.cmds-base-section + .cmds-base-section { margin-top: 2.5rem; }
+#note-content .cmds-base-view-name { font-size: 1.2rem; border: none; padding: 0; margin: 0 0 0.6rem; }
+.cmds-base-bar {
+	display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+	flex-wrap: wrap; margin-bottom: 0.8rem;
+}
+.cmds-base-bar .cmds-base-count { margin: 0; }
+.cmds-base-count { font-size: 0.8rem; color: var(--muted); margin-bottom: 0.8rem; font-variant-numeric: tabular-nums; }
+.cmds-base-tools { display: inline-flex; gap: 4px; align-items: center; }
+.cmds-base-tools button {
+	font: inherit; font-size: 0.74rem; font-weight: 600; cursor: pointer;
+	padding: 0.2rem 0.6rem; border-radius: 999px; box-shadow: none; height: auto;
+	border: 1px solid var(--border); background: transparent; color: var(--muted);
+}
+.cmds-base-tools button:hover { color: var(--text); border-color: var(--accent); }
+.cmds-base-tools button.on { color: var(--accent); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.cmds-base-tools button[hidden] { display: none; }
+.cmds-base-group + .cmds-base-group { margin-top: 1.6rem; }
+.cmds-base-group-head {
+	display: flex; align-items: center; gap: 0.5rem;
+	font-weight: 700; font-size: 1rem; margin-bottom: 0.5rem;
+}
+.cmds-base-group-label.is-empty { color: var(--muted); font-weight: 500; font-style: italic; }
+.cmds-base-group-count {
+	font-size: 0.72rem; font-weight: 600; color: var(--muted);
+	background: var(--code-bg); border-radius: 999px; padding: 0.05rem 0.5rem;
+}
+.cmds-base-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+#note-content table.cmds-base-table {
+	display: table; table-layout: auto; width: max-content; min-width: 100%; max-width: none;
+	margin: 0; border: none; border-collapse: collapse; font-size: 0.88rem;
+}
+#note-content table.cmds-base-table.is-sized { table-layout: fixed; min-width: 0; }
+#note-content .cmds-base-table th {
+	position: sticky; top: 0; z-index: 1; text-align: left; white-space: nowrap;
+	font-size: 0.78rem; font-weight: 600; color: var(--muted); background: var(--card-bg);
+	border: none; border-bottom: 1px solid var(--border); padding: 0.5rem 0.9rem;
+	overflow: hidden; text-overflow: ellipsis;
+}
+#note-content .cmds-base-table td {
+	border: none; border-bottom: 1px solid var(--border); padding: 0.45rem 0.9rem; vertical-align: top;
+	white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 26rem;
+}
+#note-content .cmds-base-table.is-sized td { max-width: none; }
+#note-content .cmds-base-table td > * { margin: 0; }
+#note-content .cmds-base-table td p { display: inline; }
+#note-content .cmds-base-view.is-wrap .cmds-base-table td,
+#note-content .cmds-base-table tr.is-expanded td {
+	white-space: normal; overflow-wrap: anywhere; overflow: visible; max-width: 30rem; line-height: 1.55;
+}
+#note-content .cmds-base-view.is-wrap .cmds-base-table.is-sized td,
+#note-content .cmds-base-table.is-sized tr.is-expanded td { max-width: none; }
+#note-content .cmds-base-table tbody tr { cursor: pointer; }
+#note-content .cmds-base-table tr.cmds-base-group-row { cursor: default; }
+#note-content .cmds-base-table td.cmds-base-group-cell {
+	white-space: nowrap; max-width: none; overflow: visible; background: none !important;
+	padding: 1.1rem 0.9rem 0.45rem; border-bottom: 1px solid var(--border);
+}
+#note-content .cmds-base-table tbody:first-of-type td.cmds-base-group-cell { padding-top: 0.7rem; }
+#note-content .cmds-base-table td.cmds-base-group-cell .cmds-base-group-head { margin: 0; position: sticky; left: 0.9rem; display: inline-flex; }
+#note-content .cmds-base-table tr:last-child td { border-bottom: none; }
+#note-content .cmds-base-table tbody tr:hover td { background: color-mix(in srgb, var(--accent) 5%, transparent); }
+#note-content .cmds-base-table tr.is-expanded td { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.cmds-col-grip {
+	position: absolute; top: 0; right: 0; width: 9px; height: 100%;
+	cursor: col-resize; z-index: 2; touch-action: none;
+}
+.cmds-col-grip::after {
+	content: ''; position: absolute; top: 25%; bottom: 25%; right: 0; width: 1px;
+	background: var(--border); transition: background .15s;
+}
+.cmds-col-grip:hover::after, .cmds-col-grip.dragging::after { background: var(--accent); top: 0; bottom: 0; width: 2px; }
+.cmds-base-table th .cmds-th-inner { display: block; overflow: hidden; text-overflow: ellipsis; padding-right: 6px; }
+.cmds-base-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.9rem; }
+.cmds-base-card { border: 1px solid var(--border); border-radius: 12px; padding: 0.9rem 1rem; background: var(--card-bg); }
+.cmds-base-card-title { font-weight: 700; margin-bottom: 0.5rem; }
+.cmds-base-card-prop { display: flex; gap: 0.6rem; font-size: 0.82rem; line-height: 1.5; }
+.cmds-base-card-key { color: var(--muted); flex: 0 0 38%; overflow: hidden; text-overflow: ellipsis; }
+.cmds-base-card-val { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+#note-content .cmds-base .value-list-container { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+#note-content .cmds-base .value-list-element {
+	background: var(--code-bg); border-radius: 6px; padding: 0 0.4rem; font-size: 0.85em;
+}
+#note-content .cmds-base .value-list-element p { margin: 0; }
+
+.cmds-meta {
+	max-width: var(--max); margin: 0 auto;
+	padding: 2rem 1.5rem 2rem; border-top: 1px solid var(--border);
+	font-size: 0.75rem; color: var(--muted); text-align: center;
+	display: flex; flex-direction: column; align-items: center; gap: 0.6rem;
+}
+.cmds-meta img { width: 28px; height: 28px; border-radius: 50%; }
+.cmds-badges { display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: center; }
+.cmds-badge {
+	display: inline-flex; align-items: center; gap: 0.35em;
+	font-size: 0.7rem; font-weight: 600; color: var(--muted);
+	border: 1px solid var(--border); border-radius: 999px;
+	padding: 0.22rem 0.65rem; background: var(--card-bg);
+}
+.cmds-badge svg { width: 12px; height: 12px; }
+.cmds-badge.b-e2e { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+.cmds-badge.b-soon { color: #e0813a; border-color: color-mix(in srgb, #e0813a 45%, var(--border)); }
+.cmds-badge.b-expired { color: #e05252; border-color: color-mix(in srgb, #e05252 45%, var(--border)); }
+.cmds-meta a { color: var(--accent); text-decoration: none; font-weight: 600; }
+.cmds-meta a:hover { text-decoration: underline; }
+.cmds-theme-note { font-size: 0.68rem; color: var(--muted); opacity: 0.75; }
+.cmds-author-link {
+	margin-top: 0.35rem; font-size: 0.85rem; font-weight: 700;
+	letter-spacing: -0.01em;
+}
+.cmds-loading { color: var(--muted); font-style: italic; }
+.decrypt-error {
+	color: #c62828; background: #fce4ec; padding: 1rem; border-radius: 8px;
+	border: 1px solid #c62828; margin: 2rem 0; text-align: center;
+}
+[data-theme="dark"] .decrypt-error { background: #4a1a24; color: #ff8899; border-color: #ff8899; }
+
+@media (max-width: 720px) {
+	.side-panel { right: 1rem; top: 4rem; width: min(280px, calc(100vw - 2rem)); }
+}
+</style>
+
+<style>
+#note-content li.task-list-item { list-style: none !important; }
+#note-content input[type="checkbox"] {
+	all: revert !important;
+	appearance: auto !important;
+	display: inline-block !important;
+	position: static !important;
+	width: 1em !important; height: 1em !important;
+	margin: 0 0.5em 0 0 !important;
+	vertical-align: -0.1em !important;
+	opacity: 1 !important;
+	accent-color: var(--accent) !important;
+}
+#note-content input[type="checkbox"]::before,
+#note-content input[type="checkbox"]::after { content: none !important; display: none !important; }
+</style>
+</head>
+<body class="cmds-kind-canvas cmds-layout-wide">
+<script>
+// Obsidian themes switch on body.theme-light / body.theme-dark
+(function(){var b=document.body,r=document.documentElement;function sync(){var d=r.dataset.theme==='dark';b.classList.toggle('theme-dark',d);b.classList.toggle('theme-light',!d);}sync();new MutationObserver(sync).observe(r,{attributes:true,attributeFilter:['data-theme']});})();
+</script>
+
+
+<div class="side-tools">
+	<button class="tool-btn" id="themeToggle" aria-label="Toggle theme">
+		<svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
+	</button>
+	<button class="tool-btn" id="tocToggle" aria-label="Table of contents" hidden>
+		<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h13"/></svg>
+	</button>
+	<button class="tool-btn" id="graphToggle" aria-label="Local graph" hidden>
+		<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="2.2"/><circle cx="5" cy="18" r="2.2"/><circle cx="19" cy="18" r="2.2"/><path d="M10.8 6.9 6.2 16m7-9.1 4.6 9.1M7.2 18h9.6"/></svg>
+	</button>
+	<button class="tool-btn" id="mdCopy" aria-label="Copy markdown" title="Copy markdown" hidden>
+		<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4.5A2.5 2.5 0 0 1 2 12.5v-8A2.5 2.5 0 0 1 4.5 2h8A2.5 2.5 0 0 1 15 4.5V5"/></svg>
+	</button>
+	<button class="tool-btn" id="mdDownload" aria-label="Download markdown" title="Download .md" hidden>
+		<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5"/><path d="M4 19h16"/></svg>
+	</button>
+</div>
+
+<div class="side-dock" id="sideDock" hidden></div>
+
+<aside class="side-panel" id="tocPanel"><div class="panel-head"><h3>Contents</h3><button class="pin-btn" data-pin aria-label="Dock panels" title="Dock / undock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5M9 3h6l1 7 3 2H5l3-2 1-7z"/></svg></button></div><nav id="tocList"></nav></aside>
+<aside class="side-panel" id="graphPanel"><div class="panel-head"><h3>Local Graph</h3><span class="g-controls"><button class="pin-btn" id="gZoomOut" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg></button><button class="pin-btn" id="gZoomIn" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button class="pin-btn" id="gReset" aria-label="Reset view" title="Reset view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v4h4"/></svg></button><button class="pin-btn" data-pin aria-label="Dock panels" title="Dock / undock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5M9 3h6l1 7 3 2H5l3-2 1-7z"/></svg></button></span></div><canvas id="graphCanvas"></canvas>
+<div class="graph-legend"><span class="lg-link">Notes</span><span class="lg-tag">Tags</span></div></aside>
+
+<main>
+	<header class="cmds-doc-header"><span class="cmds-doc-kind">Canvas</span><h1 class="cmds-doc-title">0 - Cave Diving Simulator</h1></header><article id="note-content" class="markdown-rendered"><div class="cmds-canvas" data-w="6945" data-h="8936"><div class="cmds-canvas-world" style="width: 6945px; height: 8936px;"><div class="cv-group" style="left: 3488px; top: 3968px; width: 460px; height: 340px; --node-color: #ffffff;"><div class="cv-group-label">The Broken Span (S&amp;R)</div></div><div class="cv-group" style="left: 3968px; top: 8576px; width: 480px; height: 312px; --node-color: #ffffff;"><div class="cv-group-label">Base Camp</div></div><div class="cv-group" style="left: 4288px; top: 6590px; width: 459px; height: 319px; --node-color: #ffffff;"><div class="cv-group-label">The Ravine (S&amp;R)</div></div><div class="cv-group" style="left: 3488px; top: 5448px; width: 480px; height: 300px; --node-color: #ffffff;"><div class="cv-group-label">Abandoned Base Camp</div></div><div class="cv-group" style="left: 3488px; top: 3568px; width: 460px; height: 304px; --node-color: #ffffff;"><div class="cv-group-label">Emergency Camp</div></div><div class="cv-group" style="left: 3488px; top: 4768px; width: 460px; height: 300px; --node-color: #ffffff;"><div class="cv-group-label">The Rapids (S&amp;R)</div></div><div class="cv-group" style="left: 3568px; top: 6608px; width: 440px; height: 301px; --node-color: #ffffff;"><div class="cv-group-label">Underground Suite</div></div><div class="cv-group" style="left: 3328px; top: 7528px; width: 50px; height: 50px;"></div><div class="cv-group" style="left: 4148px; top: 6048px; width: 50px; height: 50px;"></div><div class="cv-group" style="left: 848px; top: 7208px; width: 50px; height: 50px;"></div><div class="cv-group" style="left: 3548px; top: 2648px; width: 50px; height: 50px;"></div><div class="cv-group" style="left: 3788px; top: 2648px; width: 50px; height: 50px;"></div><div class="cv-group" style="left: 5168px; top: 8068px; width: 50px; height: 50px;"></div><div class="cv-group" style="left: 3368px; top: 5928px; width: 50px; height: 50px;"></div><div class="cv-group" style="left: 3188px; top: 5928px; width: 50px; height: 50px;"></div><div class="cv-group" style="left: 3568px; top: 628px; width: 50px; height: 50px;"></div><div class="cv-group" style="left: 3788px; top: 628px; width: 50px; height: 50px;"></div><div class="cv-group" style="left: 4628px; top: 6808px; width: 50px; height: 50px;"></div><div class="cv-group" style="left: 4328px; top: 6783px; width: 50px; height: 50px;"></div><div class="cv-group" style="left: 4468px; top: 7128px; width: 50px; height: 50px;"></div><div class="cv-group" style="left: 3548px; top: 5648px; width: 50px; height: 50px;"></div><svg class="cv-edges" width="6945" height="8936" viewBox="0 0 6945 8936"><g class="cv-edge"><path d="M4408,8738 C4577.988058404113,8738 4722,8697.988058404113 4722,8528"></path></g><g class="cv-edge" style="--edge-color: #544735;"><path d="M4848,8154 C4798.653647551212,8154 4817.346352448788,8079 4768,8079"></path></g><g class="cv-edge" style="--edge-color: #544735;"><path d="M4513,8418 C4338.875583274487,8418 4188,8382.124416725514 4188,8208"></path></g><g class="cv-edge" style="--edge-color: #544735;"><path d="M4388,8094 C4592.194906890451,8094 4563.805093109549,7846 4768,7846"></path></g><g class="cv-edge" style="--edge-color: #544735;"><path d="M4188,7980 C4188,7930.499488639005 4188.5,7919.500511360995 4188.5,7870"></path></g><g class="cv-edge" style="--edge-color: #acf2fe;"><path d="M4388,7789 C4628,7789 4741,7476.5 4981,7476.5"></path></g><g class="cv-edge" style="--edge-color: #acf2fe;"><path d="M4981,7476.5 C4903.619297463773,7476.5 4915.380702536227,7381 4838,7381"></path></g><g class="cv-edge" style="--edge-color: #acf2fe;"><path d="M4768,7356 C4768,7241.201260350995 4783.201260350995,7136.5 4898,7136.5"></path></g><g class="cv-edge" style="--edge-color: #acf2fe;"><path d="M5381,7476.5 C5492.052943454913,7476.5 5617.5,7517.052943454913 5617.5,7406"></path></g><g class="cv-edge" style="--edge-color: #acf2fe;"><path d="M5418,7324 C5317.824450962323,7324 5398.175549037677,7136.5 5298,7136.5"></path></g><g class="cv-edge" style="--edge-color: #dbffff;"><path d="M5617.5,7242 C5617.5,7202 5618,7202 5618,7162"></path></g><g class="cv-edge" style="--edge-color: #acf2fe;"><path d="M5817,7324 C5857,7324 5838,7324 5878,7324"></path></g><g class="cv-edge" style="--edge-color: #544735;"><path d="M4931,8418 C5023.929358251308,8418 5056.5,8346.92935825131 5056.5,8254"></path></g><g class="cv-edge" style="--edge-color: #544735;"><path d="M5168,7846 C5263.385140352153,7846 5271.614859647847,7773 5367,7773"></path></g><g class="cv-edge" style="--edge-color: #acf2fe;"><path d="M5098,6949 C5098,6799.783094121343 5421,7023.216905878657 5421,6874"></path></g><g class="cv-edge" style="--edge-color: #544735;"><path d="M4188.5,7708 C4188.5,7665.7 4188.5,7656.3 4188.5,7614"></path></g><g class="cv-edge" style="--edge-color: #544735;"><path d="M4388,7538 C4471.664004356712,7538 4453.5,7447.664004356712 4453.5,7364"></path></g><g class="cv-edge" style="--edge-color: #544735;"><path d="M4254,7243 C4214,7243 4229,7243 4189,7243"></path></g><g class="cv-edge" style="--edge-color: var(--cv-c2);"><path d="M3989,7538 C3802.128051864385,7538 3728,7401.871948135615 3728,7215"></path></g><g class="cv-edge" style="--edge-color: var(--cv-c2);"><path d="M3528,7121.5 C3398.385547680824,7121.5 3287.5,7092.614452319176 3287.5,6963"></path></g><g class="cv-edge" style="--edge-color: var(--cv-c2);"><path d="M3088,6845.5 C2967.7512344138204,6845.5 2848,6848.24876558618 2848,6728"></path></g><g class="cv-edge" style="--edge-color: var(--cv-c2);"><path d="M2648,6616 C2515.568432766202,6616 2396,6596.431567233798 2396,6464"></path></g><g class="cv-edge" style="--edge-color: var(--cv-c2);"><path d="M3487,6845.5 C3554.3272790182405,6845.5 3540.6727209817595,6757.5 3608,6757.5"></path></g><g class="cv-edge" style="--edge-color: #544735;"><path d="M3989,7789 C3943.549443072719,7789 3933.450556927281,7789.5 3888,7789.5"></path></g><g class="cv-edge" style="--edge-color: var(--cv-c3);"><path d="M3008,7371.5 C3048,7371.5 3008,7371.5 3048,7371.5"></path></g><g class="cv-edge" style="--edge-color: var(--cv-c3);"><path d="M2609,7371.5 C2490.9416616667845,7371.5 2367.5,7387.058338333216 2367.5,7269"></path></g><g class="cv-edge" style="--edge-color: var(--cv-c3);"><path d="M2567,7164.5 C2607,7164.5 2568,7165 2608,7165"></path></g><g class="cv-edge" style="--edge-color: var(--cv-c3);"><path d="M2168,7164.5 C1995.8610299786826,7164.5 2179.138970021317,7511.5 2007,7511.5"></path></g><g class="cv-edge" style="--edge-color: var(--cv-c3);"><path d="M1608,7511.5 C1480.157027471198,7511.5 1348,7524.8429725288015 1348,7397"></path></g><g class="cv-edge" style="--edge-color: var(--cv-c3);"><path d="M1148,7282.5 C1103,7282.5 1093,7282.5 1048,7282.5"></path></g><g class="cv-edge" style="--edge-color: var(--cv-c3);"><path d="M1548,7282.5 C1614.1515305945372,7282.5 1570.8484694054628,7165.5 1637,7165.5"></path></g><g class="cv-edge" style="--edge-color: var(--cv-c3);"><path d="M1836.5,7062 C1836.5,7022 1837,7024 1837,6984"></path></g><g class="cv-edge" style="--edge-color: var(--cv-c3);"><path d="M649,7282.5 C603.0862153052049,7282.5 592.9137846947951,7280 547,7280"></path></g><g class="cv-edge" style="--edge-color: var(--cv-c3);"><path d="M347.5,7397 C347.5,7445.600520830542 348,7456.399479169458 348,7505"></path></g><g class="cv-edge" style="--edge-color: #544735;"><path d="M3488,7789.5 C3368.913768113186,7789.5 3248,7797.086231886814 3248,7678"></path></g><g class="cv-edge" style="--edge-color: var(--cv-c3);"><path d="M3048,7592.5 C2928.1507978749964,7592.5 2808.5,7595.849202125004 2808.5,7476"></path></g><g class="cv-edge" style="--edge-color: #4d903f;"><path d="M873,7208 C873,7163 873,7153 873,7108"></path></g><g class="cv-edge" style="--edge-color: #4d903f;"><path d="M873,6881 C873,6841 873,6833 873,6793"></path></g><g class="cv-edge" style="--edge-color: #4d903f;"><path d="M1073,6713 C1113,6713 1108,6713.5 1148,6713.5"></path></g><g class="cv-edge" style="--edge-color: #4d903f;"><path d="M1348,6817 C1348,6857 1348,6816 1348,6856"></path></g><g class="cv-edge" style="--edge-color: #4d903f;"><path d="M673,6713 C525.4615791564787,6713 382.5,6708.538420843522 382.5,6561"></path></g><g class="cv-edge" style="--edge-color: #4d903f;"><path d="M248,6356 C248,6306.5 248,6295.5 248,6246"></path></g><g class="cv-edge" style="--edge-color: #4d903f;"><path d="M248,6039 C248,5999 248.5,5998 248.5,5958"></path></g><g class="cv-edge" style="--edge-color: #4d903f;"><path d="M582,6510 C815.1838169770792,6510 1093,6657.183816977079 1093,6424"></path></g><g class="cv-edge" style="--edge-color: #4d903f;"><path d="M1293,6302.5 C1339.8,6302.5 1350.2,6302.5 1397,6302.5"></path></g><g class="cv-edge" style="--edge-color: #4d903f;"><path d="M1595.5,6415 C1595.5,6455 1595,6402 1595,6442"></path></g><g class="cv-edge" style="--edge-color: #4d903f;"><path d="M893,6302.5 C788.2927742464733,6302.5 782,6202.7072257535265 782,6098"></path></g><g class="cv-edge" style="--edge-color: #4d903f;"><path d="M982,5933 C1042.0577222345303,5933 987.9422777654696,5817 1048,5817"></path></g><g class="cv-edge"><path d="M3924,8686 C3968.4567205268227,8686 3963.5432794731773,8738 4008,8738"></path></g><g class="cv-edge" style="--edge-color: var(--cv-c2);"><path d="M4747,6749.5 C4987,6749.5 5298,6730 5298,6490"></path></g><g class="cv-edge" style="--edge-color: var(--cv-c1);"><path d="M5098,6368.5 C4938.066619337926,6368.5 4946.5,6206.933380662074 4946.5,6047"></path></g><g class="cv-edge" style="--edge-color: var(--cv-c1);"><path d="M5146,5936 C5298.652841440964,5936 5346,5814.652841440964 5346,5662"></path></g><g class="cv-edge" style="--edge-color: var(--cv-c1);"><path d="M5346,5419 C5346,5207.498085115051 5344,5160.501914884949 5344,4949"></path></g><g class="cv-edge" style="--edge-color: var(--cv-c1);"><path d="M5344,5032 C5344,4992 5344,4989 5344,4949"></path></g><g class="cv-edge" style="--edge-color: var(--cv-c1);"><path d="M5144,4850.5 C5067.053618506131,4850.5 5048,4785.946381493869 5048,4709"></path></g><g class="cv-edge" style="--edge-color: var(--cv-c1);"><path d="M5544,4850.5 C5585.209411849722,4850.5 5608,4826.209411849722 5608,4785"></path></g><g class="cv-edge" style="--edge-color: var(--cv-c1);"><path d="M4568,5232 C4568,5192 4568,5200 4568,5160"></path></g><g class="cv-edge" style="--edge-color: var(--cv-c1);"><path d="M4568,4572 C4568,4527 4568,4517 4568,4472"></path></g><g class="cv-edge" style="--edge-color: var(--cv-c1);"><path d="M4568,4232 C4568,4192 4568,4204 4568,4164"></path></g><g class="cv-edge" style="--edge-color: var(--cv-c1);"><path d="M4568,3932 C4568,3892 4568,3912 4568,3872"></path></g><g class="cv-edge" style="--edge-color: var(--cv-c1);"><path d="M4568,3632 C4568,3592 4568,3592 4568,3552"></path></g><g class="cv-edge" style="--edge-color: var(--cv-c1);"><path d="M4568,3312 C4568,3272 4568,3272 4568,3232"></path></g><g class="cv-edge" style="--edge-color: var(--cv-c1);"><path d="M4568,4912 C4568,4869.7 4568,4860.3 4568,4818"></path></g><g class="cv-edge" style="--edge-color: #427194;"><path d="M5498,6368.5 C5738,6368.5 5957,6333 5957,6093"></path></g><g class="cv-edge" style="--edge-color: #427194;"><path d="M5957,5853 C5957,5808 5957,5798 5957,5753"></path></g><g class="cv-edge" style="--edge-color: #427194;"><path d="M5957,5516 C5957,5476 5957,5472 5957,5432"></path></g><g class="cv-edge" style="--edge-color: #427194;"><path d="M6124,5296 C6364,5296 6677,5400 6677,5160"></path></g><g class="cv-edge" style="--edge-color: #427194;"><path d="M6677,4904 C6677,4864 6677,4866 6677,4826"></path></g><g class="cv-edge" style="--edge-color: #427194;"><path d="M6677,4584 C6677,4544 6677,4544 6677,4504"></path></g><g class="cv-edge" style="--edge-color: #427194;"><path d="M5957,5160 C5957,5051.097908077943 5958.5,5026.902091922057 5958.5,4918"></path></g><g class="cv-edge" style="--edge-color: #4d903f;"><path d="M3048,6616 C3154.371471739372,6616 3141.628528260628,6490 3248,6490"></path></g><g class="cv-edge" style="--edge-color: #4d903f;"><path d="M5760,4794.5 C5683.317240366559,4794.5 5686,4717.682759633441 5686,4641"></path></g><g class="cv-edge" style="--edge-color: #427194;"><path d="M6677,4264 C6677,4224 6677,4225 6677,4185"></path></g><g class="cv-edge" style="--edge-color: #427194;"><path d="M6477,4011.5 C6322.634749295705,4011.5 6472.634749295705,3703 6627,3703"></path></g><g class="cv-edge" style="--edge-color: #427194;"><path d="M6877,4011.5 C7031.16900831555,4011.5 6882.16900831555,3703 6728,3703"></path></g><g class="cv-edge" style="--edge-color: var(--cv-c1);"><path d="M6157,4794.5 C6397,4794.5 5344,5515 5344,5275"></path></g><g class="cv-edge" style="--edge-color: #03718c;"><path d="M3987,6255 C4059.6676853904128,6255 4056,6181.667685390413 4056,6109"></path></g><g class="cv-edge" style="--edge-color: var(--cv-c2);"><path d="M4517.5,6590 C4517.5,6350 3787,6607 3787,6367"></path></g><g class="cv-edge" style="--edge-color: var(--cv-c2);"><path d="M3587,6255 C3455.4613744940293,6255 3317,6274.538625505971 3317,6143"></path></g><g class="cv-edge" style="--edge-color: var(--cv-c2);"><path d="M3393,5928 C3393,5796.572263201408 3573,5829.427736798592 3573,5698"></path></g><g class="cv-edge" style="--edge-color: var(--cv-c2);"><path d="M4056,5882 C4056,5715.266042750734 3719,5894.733957249266 3719,5728"></path></g><g class="cv-edge" style="--edge-color: var(--cv-c2);"><path d="M3213,5928 C3213,5872.170975290625 3169,5867.829024709375 3169,5812"></path></g><g class="cv-edge" style="--edge-color: var(--cv-c6);"><path d="M3719,5483 C3719,5424.498269256372 3718,5411.501730743628 3718,5353"></path></g><g class="cv-edge" style="--edge-color: #427194;"><path d="M3228,4807 C3228,4767 3228.5,4800 3228.5,4760"></path></g><g class="cv-edge" style="--edge-color: #427194;"><path d="M3509,4917.5 C3469,4917.5 3468,4917 3428,4917"></path></g><g class="cv-edge" style="--edge-color: var(--cv-c6);"><path d="M3929,4917.5 C3969,4917.5 3948,4917 3988,4917"></path></g><g class="cv-edge" style="--edge-color: var(--cv-c6);"><path d="M3718,5126 C3718,5081.447727330697 3719,5071.552272669303 3719,5027"></path></g><g class="cv-edge"><path d="M3719,4808 C3719,4763.9 3719,4754.1 3719,4710"></path></g><g class="cv-edge"><path d="M3919,4581.5 C4090.004292709277,4581.5 3718,4430.004292709276 3718,4259"></path></g><g class="cv-edge"><path d="M3519,4581.5 C3348.4700374567565,4581.5 3718,4429.5299625432435 3718,4259"></path></g><g class="cv-edge"><path d="M3168,4014 C3168,3968.09779417065 3169,3957.90220582935 3169,3912"></path><polygon points="3169,3912 3173.772721130293,3921.910657546927 3164.227278869707,3921.910657546927"></polygon></g><g class="cv-edge" style="--edge-color: #544735;"><path d="M3353,7528 C3353,7488 3374.5,7491 3374.5,7451"></path></g><g class="cv-edge" style="--edge-color: #544735;"><path d="M4968,7924 C4968,8044.2106588452125 5193,7947.7893411547875 5193,8068"></path><polygon points="5193,8068 5188.227278869706,8058.089342453073 5197.772721130294,8058.089342453073"></polygon></g><g class="cv-edge" style="--edge-color: #03718c;"><path d="M4238.5,6168 C4238.5,6124.860393777875 4173,6141.139606222125 4173,6098"></path></g><g class="cv-edge"><path d="M3518,4133.5 C3450.4996250010417,4133.5 3435.5003749989583,4134 3368,4134"></path><polygon points="3368,4134 3377.910657546927,4129.227278869706 3377.910657546927,4138.772721130294"></polygon></g><g class="cv-edge" style="--edge-color: #4d903f;"><path d="M2969,3787.5 C2929,3787.5 2938,3738 2898,3738"></path></g><g class="cv-edge" style="--edge-color: #4d903f;"><path d="M2969,3787.5 C2929,3787.5 2938,3838 2898,3838"></path></g><g class="cv-edge" style="--edge-color: #4d903f;"><path d="M1268,5817 C1508,5817 2408,3738 2648,3738"></path></g><g class="cv-edge" style="--edge-color: #4d903f;"><path d="M3169,3663 C3169,3623 3168,3628 3168,3588"></path><polygon points="3168,3588 3172.772721130293,3597.910657546927 3163.227278869707,3597.910657546927"></polygon></g><g class="cv-edge"><path d="M3718,4008 C3718,3935.1 3718,3918.9 3718,3846"></path><polygon points="3718,3846 3722.772721130293,3855.910657546927 3713.227278869707,3855.910657546927"></polygon></g><g class="cv-edge"><path d="M3718,3611 C3718,3558.8 3718,3547.2 3718,3495"></path><polygon points="3718,3495 3722.772721130293,3504.910657546927 3713.227278869707,3504.910657546927"></polygon></g><g class="cv-edge"><path d="M3918,3371.5 C4040.4465214899956,3371.5 4118,3309.4465214899956 4118,3187"></path><polygon points="4118,3187 4122.772721130294,3196.910657546927 4113.227278869706,3196.910657546927"></polygon></g><g class="cv-edge"><path d="M3518,3371.5 C3387.0621784013497,3371.5 3293,3317.9378215986503 3293,3187"></path><polygon points="3293,3187 3297.772721130293,3196.910657546927 3288.227278869707,3196.910657546927"></polygon></g><g class="cv-edge"><path d="M3293,2938 C3293,2772.048199768728 3573,2863.951800231272 3573,2698"></path></g><g class="cv-edge"><path d="M4118,2927 C4118,2755.3699764027283 3813,2869.6300235972717 3813,2698"></path></g><g class="cv-edge"><path d="M3693,2468 C3693,2420.297877405717 3692,2409.702122594283 3692,2362"></path></g><g class="cv-edge"><path d="M3692,2128 C3692,2074 3692,2062 3692,2008"></path></g><g class="cv-edge"><path d="M3692,1768 C3692,1718.5 3692,1707.5 3692,1658"></path></g><g class="cv-edge"><path d="M3692,1408 C3692,1368 3692,1362 3692,1322"></path></g><g class="cv-edge"><path d="M3892,1225 C4001.0904326694144,1225 4092,1197.0904326694142 4092,1088"></path></g><g class="cv-edge"><path d="M3492,1225 C3395.8378322831686,1225 3328,1184.1621677168314 3328,1088"></path></g><g class="cv-edge"><path d="M3328,848 C3328,706.3214465771196 3593,819.6785534228804 3593,678"></path></g><g class="cv-edge"><path d="M4092,848 C4092,700.9794147066473 3813,825.0205852933527 3813,678"></path></g><g class="cv-edge"><path d="M3692,448 C3692,372.848652706688 3693,356.151347293312 3693,281"></path></g><g class="cv-edge" style="--edge-color: var(--cv-c2);"><path d="M3928,7121.5 C4156.696645417024,7121.5 4099.303354582976,6808 4328,6808"></path></g><g class="cv-edge" style="--edge-color: var(--cv-c2);"><path d="M4653,6858 C4653,6999.231193438277 4493,6986.768806561723 4493,7128"></path></g><g class="cv-edge" style="--edge-color: var(--cv-c1);"><path d="M4747,5936 C4643.337735891984,5936 4568,5894.662264108016 4568,5791"></path><polygon points="4568,5791 4572.772721130294,5800.910657546927 4563.227278869706,5800.910657546927"></polygon></g><g class="cv-edge" style="--edge-color: var(--cv-c1);"><path d="M4568,5535 C4568,5495 4568,5510 4568,5470"></path><polygon points="4568,5470 4572.772721130294,5479.910657546927 4563.227278869706,5479.910657546927"></polygon></g></svg><div class="cv-node cv-file" style="left: 4368px; top: 3932px; width: 400px; height: 232px; --node-color: var(--cv-c1);"><div class="cv-file-label">41 - The Mire Below</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Pasted image 20261225140846.png" alt="Pasted image 20261225140846.png" width="354"><img alt="Pasted image 20261225140846.png" width="354" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/333e94618c6196a0f85b1ccfa7775a8ab08ce78c.png"></span></p></div></div><div class="cv-node cv-file" style="left: 3518px; top: 4008px; width: 400px; height: 251px;"><div class="cv-file-label">39 - The Broken Span</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Pasted image 20261225185537.png" alt="Pasted image 20261225185537.png" width="354"><img alt="Pasted image 20261225185537.png" width="354" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/3aa056103fa304ed109313c39ac5b77835705d60.png"></span></p></div></div><div class="cv-node cv-text" style="left: 3988px; top: 4887px; width: 151px; height: 60px; --node-color: var(--cv-c6);"><div class="cv-body markdown-rendered"><p dir="auto">Creature Egg</p></div></div><div class="cv-node cv-file" style="left: 4368px; top: 3632px; width: 400px; height: 240px; --node-color: var(--cv-c1);"><div class="cv-file-label">42 - The Drowned Descent</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Pasted image 20261225141004.png" alt="Pasted image 20261225141004.png" width="354"><img alt="Pasted image 20261225141004.png" width="354" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/161cad71d91123a8d30ea06d04b05a57c9632b3d.png"></span></p></div></div><div class="cv-node cv-text" style="left: 3172px; top: 4710px; width: 113px; height: 50px; --node-color: #427194;"><div class="cv-body markdown-rendered"><p dir="auto">Crowbar</p></div></div><div class="cv-node cv-file" style="left: 3028px; top: 4807px; width: 400px; height: 220px; --node-color: #427194;"><div class="cv-file-label">35 - The Experimental Facility</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Pasted image 20261225165256.png" alt="Pasted image 20261225165256.png" width="354"><img alt="Pasted image 20261225165256.png" width="354" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/493c128dd0033b1128a8ba3f83615b20816cf7d1.png"></span></p></div></div><div class="cv-node cv-file" style="left: 3519px; top: 4453px; width: 400px; height: 257px;"><div class="cv-file-label">36 - The Shattered Passage</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Pasted image 20261225184926.png" alt="Pasted image 20261225184926.png"><img alt="Pasted image 20261225184926.png" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/467ef8c7c61ed96c7bcaafe372215c9986080bd1.png"></span></p></div></div><div class="cv-node cv-file" style="left: 3509px; top: 4808px; width: 420px; height: 219px; --node-color: var(--cv-c6);"><div class="cv-file-label">33 - The Rapids</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Pasted image 20261225172753.png" alt="Pasted image 20261225172753.png" width="374"><img alt="Pasted image 20261225172753.png" width="374" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/1a81b3f3aa04dbb407609c9bb9621783df0d7690.png"></span></p></div></div><div class="cv-node cv-text" style="left: 2648px; top: 3708px; width: 250px; height: 60px; --node-color: #4d903f;"><div class="cv-body markdown-rendered"><p dir="auto">Keycard</p></div></div><div class="cv-node cv-file" style="left: 2969px; top: 3663px; width: 400px; height: 249px; --node-color: #4d903f;"><div class="cv-file-label">37 - The Launch Complex</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Pasted image 20261225190147.png" alt="Pasted image 20261225190147.png" width="354"><img alt="Pasted image 20261225190147.png" width="354" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/3df407899fa588c0528903235b08e9d127fa3257.png"></span></p></div></div><div class="cv-node cv-text" style="left: 3043px; top: 3528px; width: 250px; height: 60px; --node-color: #4d903f;"><div class="cv-body markdown-rendered"><p dir="auto">Needs Silo Keys A &amp; B</p></div></div><div class="cv-node cv-file" style="left: 4368px; top: 4232px; width: 400px; height: 240px; --node-color: var(--cv-c1);"><div class="cv-file-label">40 - The Last Anchor</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Pasted image 20261225140608.png" alt="Pasted image 20261225140608.png" width="354"><img alt="Pasted image 20261225140608.png" width="354" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/953efa4c538deb6336b6fc228e17476f87acbb8e.png"></span></p></div></div><div class="cv-node cv-text" style="left: 2648px; top: 3808px; width: 250px; height: 60px; --node-color: #4d903f;"><div class="cv-body markdown-rendered"><p dir="auto">Radiated Patch</p></div></div><div class="cv-node cv-file" style="left: 2968px; top: 4014px; width: 400px; height: 240px;"><div class="cv-file-label">38 - The Spiral</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Pasted image 20261225185853.png" alt="Pasted image 20261225185853.png" width="354"><img alt="Pasted image 20261225185853.png" width="354" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/3734a196f326f3c53643ae4a19c8b258eccd3b7c.png"></span></p></div></div><div class="cv-node cv-file" style="left: 4368px; top: 4572px; width: 400px; height: 246px; --node-color: var(--cv-c1);"><div class="cv-file-label">32 - The Raging Traverse</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Pasted image 20261225140153.png" alt="Pasted image 20261225140153.png" width="354"><img alt="Pasted image 20261225140153.png" width="354" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/eb23ad90c3aa7e69b111cb6d8b4f8c1fb18bd605.png"></span></p></div></div><div class="cv-node cv-file" style="left: 3093px; top: 2938px; width: 400px; height: 249px;"><div class="cv-file-label">48 - The Fractured Basin</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Pasted image 20261225194801.png" alt="Pasted image 20261225194801.png" width="354"><img alt="Pasted image 20261225194801.png" width="354" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/a65c654374c2001bad4c14008fccca5fe8126d96.png"></span></p></div></div><div class="cv-node cv-file" style="left: 4368px; top: 2992px; width: 400px; height: 240px; --node-color: var(--cv-c1);"><div class="cv-file-label">44 - The Ancient Remains</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Pasted image 20261225141503.png" alt="Pasted image 20261225141503.png" width="354"><img alt="Pasted image 20261225141503.png" width="354" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/2e1f6528693824cadc25bdb8f36ce21b65424db6.png"></span></p></div></div><div class="cv-node cv-file" style="left: 4368px; top: 3312px; width: 400px; height: 240px; --node-color: var(--cv-c1);"><div class="cv-file-label">43 - The Last Crossing</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Pasted image 20261225141408.png" alt="Pasted image 20261225141408.png" width="354"><img alt="Pasted image 20261225141408.png" width="354" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/bf275bfbf0464ceeb39e7abd7ace5ebb533598d3.png"></span></p></div></div><div class="cv-node cv-file" style="left: 3518px; top: 3611px; width: 400px; height: 235px;"><div class="cv-file-label">45 - The Twisting Depths</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Pasted image 20261225193542.png" alt="Pasted image 20261225193542.png" width="354"><img alt="Pasted image 20261225193542.png" width="354" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/e691bded74569bccba03b78dec005fd07e0c2b41.png"></span></p></div></div><div class="cv-node cv-file" style="left: 3918px; top: 2927px; width: 400px; height: 260px;"><div class="cv-file-label">47 - The Ivory Basin</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Pasted image 20261225194419.png" alt="Pasted image 20261225194419.png" width="354"><img alt="Pasted image 20261225194419.png" width="354" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/1ab9719b58d6f5cde0b6124fcd4eaa601a17fb5c.png"></span></p></div></div><div class="cv-node cv-file" style="left: 3518px; top: 3248px; width: 400px; height: 247px;"><div class="cv-file-label">46 - The Trenches</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Pasted image 20261225194150.png" alt="Pasted image 20261225194150.png" width="354"><img alt="Pasted image 20261225194150.png" width="354" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/e20305aeb0bb5ae7a6f6b4577eef43c3f6598119.png"></span></p></div></div><div class="cv-node cv-file cv-image" style="left: 3493px; top: 2468px; width: 400px; height: 238px;"><div class="cv-file-label">Pasted image 20261225194942.png</div><img src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/d81f6a5946e19689d3bf9f60ddbfcec6b9122a4f.png" alt="Pasted image 20261225194942.png"></div><div class="cv-node cv-file" style="left: 3492px; top: 2128px; width: 400px; height: 234px;"><div class="cv-file-label">49 - The Crumbling Hollow</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Pasted image 20261225195124.png" alt="Pasted image 20261225195124.png" width="354"><img alt="Pasted image 20261225195124.png" width="354" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/d8691159b4d51ecc4ca864f226eea7959d5142c8.png"></span></p></div></div><div class="cv-node cv-file" style="left: 3493px; top: 48px; width: 400px; height: 233px;"><div class="cv-file-label">55 - The Sealed Treasury</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Pasted image 20261225202414.png" alt="Pasted image 20261225202414.png" width="354"><img alt="Pasted image 20261225202414.png" width="354" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/e18c2d824b3b3731b0d26c63a33d878c78376100.png"></span></p></div></div><div class="cv-node cv-file" style="left: 3492px; top: 1408px; width: 400px; height: 250px;"><div class="cv-file-label">51 - The Plunge</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Pasted image 20261225195820.png" alt="Pasted image 20261225195820.png" width="354"><img alt="Pasted image 20261225195820.png" width="354" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/fc0222f247573a81e541346d999d0a767f73b78f.png"></span></p></div></div><div class="cv-node cv-file" style="left: 3492px; top: 1768px; width: 400px; height: 240px;"><div class="cv-file-label">50 - The Sunken Run</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Pasted image 20261225195519.png" alt="Pasted image 20261225195519.png" width="354"><img alt="Pasted image 20261225195519.png" width="354" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/b887434a99c798716b0eb1992f590c73e9d78a17.png"></span></p></div></div><div class="cv-node cv-file cv-image" style="left: 3492px; top: 1128px; width: 400px; height: 194px;"><div class="cv-file-label">Pasted image 20261225195937.png</div><img src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/1c35071370d22e7cc013e2e10a965c5146a47f84.png" alt="Pasted image 20261225195937.png"></div><div class="cv-node cv-file" style="left: 3492px; top: 448px; width: 400px; height: 239px;"><div class="cv-file-label">54 - The Forgotten Sanctum</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Pasted image 20261225201735.png" alt="Pasted image 20261225201735.png" width="354"><img alt="Pasted image 20261225201735.png" width="354" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/ab6fd14867f06ed299f4111bccf61cd73ad044fb.png"></span></p></div></div><div class="cv-node cv-file" style="left: 3128px; top: 848px; width: 400px; height: 240px;"><div class="cv-file-label">53 - The Sunken Shrine</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Pasted image 20261225201056.png" alt="Pasted image 20261225201056.png" width="354"><img alt="Pasted image 20261225201056.png" width="354" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/e3e8145e2d58734370aff8a6b2789a574ff0092f.png"></span></p></div></div><div class="cv-node cv-file" style="left: 3892px; top: 848px; width: 400px; height: 240px;"><div class="cv-file-label">52 - The Pillar Basin</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Pasted image 20261225200105.png" alt="Pasted image 20261225200105.png" width="354"><img alt="Pasted image 20261225200105.png" width="354" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/e81a4547c3b69d3f9dd1d9a2f36529133dee2663.png"></span></p></div></div><div class="cv-node cv-file cv-image" style="left: 3048px; top: 7507px; width: 400px; height: 171px; --node-color: #544735;"><div class="cv-file-label">Pasted image 20261225001751.png</div><img src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/71e311f4b52568af0548f2711be6823919d2a88d.png" alt="Pasted image 20261225001751.png"></div><div class="cv-node cv-text" style="left: 3328px; top: 7401px; width: 93px; height: 50px; --node-color: #544735;"><div class="cv-body markdown-rendered"><p dir="auto">Chest</p></div></div><div class="cv-node cv-text" style="left: 3048px; top: 7342px; width: 108px; height: 59px; --node-color: var(--cv-c3);"><div class="cv-body markdown-rendered"><p dir="auto">Nothing</p></div></div><div class="cv-node cv-file" style="left: 1148px; top: 6610px; width: 400px; height: 207px; --node-color: #4d903f;"><div class="cv-file-label">13 - The Drowned Intake</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Pasted image 20261225014921.png" alt="Pasted image 20261225014921.png" width="374"><img alt="Pasted image 20261225014921.png" width="374" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/a76bc24582b73ab6e72d402bc6822a83f9eab0d3.png"></span></p></div></div><div class="cv-node cv-file cv-image" style="left: 673px; top: 6633px; width: 400px; height: 160px; --node-color: #4d903f;"><div class="cv-file-label">Pasted image 20261225014624.png</div><img src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/2e8ac0362c5f598dc49cdf5911756b349b0a29bf.png" alt="Pasted image 20261225014624.png"></div><div class="cv-node cv-file" style="left: 2168px; top: 7060px; width: 399px; height: 209px; --node-color: var(--cv-c3);"><div class="cv-file-label">6 - The Hollow Chasm</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Pasted image 20261225005543.png" alt="Pasted image 20261225005543.png" width="353"><img alt="Pasted image 20261225005543.png" width="353" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/6763d0e0a03aa652172a931033f585f218d246dc.png"></span></p></div></div><div class="cv-node cv-file" style="left: 1608px; top: 7408px; width: 399px; height: 207px; --node-color: var(--cv-c3);"><div class="cv-file-label">7 - The Lower Hollow</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Pasted image 20261225010414.png" alt="Pasted image 20261225010414.png" width="353"><img alt="Pasted image 20261225010414.png" width="353" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/604f902cbd79774ddeafc447ae6624f21374e2d4.png"></span></p></div></div><div class="cv-node cv-file" style="left: 1637px; top: 7062px; width: 399px; height: 207px; --node-color: var(--cv-c3);"><div class="cv-file-label">9 - The Survey Bore</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Pasted image 20261225011014.png" alt="Pasted image 20261225011014.png" width="353"><img alt="Pasted image 20261225011014.png" width="353" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/1c23e4e1422dfab49324f79c577a4137176560e9.png"></span></p></div></div><div class="cv-node cv-text" style="left: 2608px; top: 7140px; width: 106px; height: 50px; --node-color: var(--cv-c3);"><div class="cv-body markdown-rendered"><p dir="auto">Nothing</p></div></div><div class="cv-node cv-file" style="left: 2609px; top: 7267px; width: 399px; height: 209px; --node-color: var(--cv-c3);"><div class="cv-file-label">5 - The Boulder Hall</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Pasted image 20261225003327.png" alt="Pasted image 20261225003327.png" width="353"><img alt="Pasted image 20261225003327.png" width="353" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/68e94569c55ff8825a6310f02855459c84736b02.png"></span></p></div></div><div class="cv-node cv-file cv-image" style="left: 1637px; top: 6713px; width: 400px; height: 271px; --node-color: var(--cv-c3);"><div class="cv-file-label">Pasted image 20261225011230.png</div><img src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/a1bc3f9617eb0a90cce769d43ed4cae001526f9b.png" alt="Pasted image 20261225011230.png"></div><div class="cv-node cv-file cv-image" style="left: 1148px; top: 7168px; width: 400px; height: 229px; --node-color: var(--cv-c3);"><div class="cv-file-label">Pasted image 20261225010745.png</div><img src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/2500c507ab752e6fc6af70b84bbed70039f46b09.png" alt="Pasted image 20261225010745.png"></div><div class="cv-node cv-file cv-image" style="left: 582px; top: 5768px; width: 400px; height: 330px; --node-color: #4d903f;"><div class="cv-file-label">Pasted image 20261225021035.png</div><img src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/6064dce401875cb5e0897747716db617ef44d7e9.png" alt="Pasted image 20261225021035.png"></div><div class="cv-node cv-file" style="left: 893px; top: 6181px; width: 400px; height: 243px; --node-color: #4d903f;"><div class="cv-file-label">14 - The Long Approach</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Pasted image 20261225015930.png" alt="Pasted image 20261225015930.png"><img alt="Pasted image 20261225015930.png" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/82fd9f41bdd039c0860f21f4c37fab5207ae42bc.png"></span></p></div></div><div class="cv-node cv-text" style="left: 1048px; top: 5787px; width: 220px; height: 60px; --node-color: #4d903f;"><div class="cv-body markdown-rendered"><p dir="auto">Need keycard from launch complex</p></div></div><div class="cv-node cv-file cv-image" style="left: 3088px; top: 6728px; width: 399px; height: 235px; --node-color: var(--cv-c2);"><div class="cv-file-label">Pasted image 20261224230909.png</div><img src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/6ad0f91f1134ddccba50b2539e953c139f172633.png" alt="Pasted image 20261224230909.png"></div><div class="cv-node cv-file" style="left: 1397px; top: 6190px; width: 397px; height: 225px; --node-color: #4d903f;"><div class="cv-file-label">15 - The Sediment Crawl</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Pasted image 20261225020317.png" alt="Pasted image 20261225020317.png" width="351"><img alt="Pasted image 20261225020317.png" width="351" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/ef8672a8e80508c78cbb71cfbee052813f89b8f5.png"></span></p></div></div><div class="cv-node cv-text" style="left: 1548px; top: 6442px; width: 94px; height: 50px; --node-color: #4d903f;"><div class="cv-body markdown-rendered"><p dir="auto">Death</p></div></div><div class="cv-node cv-file cv-image" style="left: 2264px; top: 6208px; width: 264px; height: 256px; --node-color: var(--cv-c2);"><div class="cv-file-label">Pasted image 20261224232010.png</div><img src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/05a962c96b0c6cb3485561dbc2255e3fa03de800.png" alt="Pasted image 20261224232010.png"></div><div class="cv-node cv-file cv-image" style="left: 2648px; top: 6504px; width: 400px; height: 224px; --node-color: var(--cv-c2);"><div class="cv-file-label">Pasted image 20261224231537.png</div><img src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/5bf45ae31c0015b2234f25e7f43ba45908ece84e.png" alt="Pasted image 20261224231537.png"></div><div class="cv-node cv-text" style="left: 1295px; top: 6856px; width: 106px; height: 50px; --node-color: #4d903f;"><div class="cv-body markdown-rendered"><p dir="auto">Death</p></div></div><div class="cv-node cv-file" style="left: 673px; top: 6881px; width: 400px; height: 227px; --node-color: #4d903f;"><div class="cv-file-label">11 - The Terraced Pit</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Pasted image 20261225012600.png" alt="Pasted image 20261225012600.png" width="354"><img alt="Pasted image 20261225012600.png" width="354" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/be2669710a9f05fc0e9796429619a5a81b458ee7.png"></span></p></div></div><div class="cv-node cv-text" style="left: 3115px; top: 5762px; width: 108px; height: 50px; --node-color: var(--cv-c2);"><div class="cv-body markdown-rendered"><p dir="auto">Chest</p></div></div><div class="cv-node cv-file cv-image" style="left: 148px; top: 7505px; width: 400px; height: 336px; --node-color: var(--cv-c3);"><div class="cv-file-label">Pasted image 20261225012355.png</div><img src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/2d6d22ba8d499c7f1364b4356652a1294cb3c4c1.png" alt="Pasted image 20261225012355.png"></div><div class="cv-node cv-file cv-image" style="left: 183px; top: 6324px; width: 399px; height: 237px; --node-color: #4d903f;"><div class="cv-file-label">Pasted image 20261225015301.png</div><img src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/0d1391c4b9c08ce473a7a0d26adb986849f29cfe.png" alt="Pasted image 20261225015301.png"></div><div class="cv-node cv-file" style="left: 48px; top: 6039px; width: 400px; height: 207px; --node-color: #4d903f;"><div class="cv-file-label">12 - The Steam Veil</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Pasted image 20261225015503.png" alt="Pasted image 20261225015503.png" width="354"><img alt="Pasted image 20261225015503.png" width="354" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/deab830b924f94940c6e0695701a662a1d9bdf9f.png"></span></p></div></div><div class="cv-node cv-file cv-image" style="left: 101px; top: 5679px; width: 295px; height: 279px; --node-color: #4d903f;"><div class="cv-file-label">Pasted image 20261225015540.png</div><img src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/51b0809242687440e031d2f13626f8012f146bb0.png" alt="Pasted image 20261225015540.png"></div><div class="cv-node cv-text" style="left: 532px; top: 6485px; width: 50px; height: 50px;"><div class="cv-body markdown-rendered"></div></div><div class="cv-node cv-text" style="left: 223px; top: 6356px; width: 50px; height: 50px;"><div class="cv-body markdown-rendered"></div></div><div class="cv-node cv-file" style="left: 148px; top: 7163px; width: 399px; height: 234px; --node-color: var(--cv-c3);"><div class="cv-file-label">10 - The Rope Fissure</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Pasted image 20261225012254.png" alt="Pasted image 20261225012254.png" width="354"><img alt="Pasted image 20261225012254.png" width="354" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/3cff276dd129b3b4a6d05a49d564c16e619959a3.png"></span></p></div></div><div class="cv-node cv-file" style="left: 649px; top: 7168px; width: 399px; height: 229px; --node-color: var(--cv-c3);"><div class="cv-file-label">8 - The Toxic Rift</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Pasted image 20261225010829.png" alt="Pasted image 20261225010829.png" width="353"><img alt="Pasted image 20261225010829.png" width="353" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/54cf7c5db1327493152432644f69adf058abb9a3.png"></span></p></div></div><div class="cv-node cv-text" style="left: 4168px; top: 6168px; width: 141px; height: 60px; --node-color: #03718c;"><div class="cv-body markdown-rendered"><p dir="auto">Glow Gloves</p></div></div><div class="cv-node cv-text" style="left: 3248px; top: 6465px; width: 200px; height: 50px; --node-color: #4d903f;"><div class="cv-body markdown-rendered"><p dir="auto">Silo Access Key B</p></div></div><div class="cv-node cv-file cv-image" style="left: 3587px; top: 6143px; width: 400px; height: 224px; --node-color: var(--cv-c2);"><div class="cv-file-label">Pasted image 20261225154148.png</div><img src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/b71d98e53a4a502a6a0a88ed9b387e1919f129c9.png" alt="Pasted image 20261225154148.png"></div><div class="cv-node cv-file" style="left: 3117px; top: 5911px; width: 400px; height: 232px; --node-color: var(--cv-c2);"><div class="cv-file-label">23 - The Worksite</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Pasted image 20261225162014.png" alt="Pasted image 20261225162014.png" width="354"><img alt="Pasted image 20261225162014.png" width="354" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/8dc2b974168e6c334d1e42c0e9d09fc7217cf158.png"></span></p></div></div><div class="cv-node cv-file" style="left: 3874px; top: 5882px; width: 364px; height: 227px; --node-color: #03718c;"><div class="cv-file-label">24 - The Glowcave</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Pasted image 20261225154518.png" alt="Pasted image 20261225154518.png" width="354"><img alt="Pasted image 20261225154518.png" width="354" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/c5919294fe5f665a82e5ff3d36e552a54182974b.png"></span></p></div></div><div class="cv-node cv-file" style="left: 4368px; top: 5232px; width: 400px; height: 238px; --node-color: var(--cv-c1);"><div class="cv-file-label">30 - Silttrap Hollow</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Pasted image 20261225135718.png" alt="Pasted image 20261225135718.png" width="354"><img alt="Pasted image 20261225135718.png" width="354" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/a9fdb06a14cdd4491441a8d8cfe26ba830d8dde9.png"></span></p></div></div><div class="cv-node cv-file" style="left: 3519px; top: 5483px; width: 400px; height: 245px; --node-color: #ffffff;"><div class="cv-file-label">29 - Abandoned Base Camp</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Pasted image 20261225155904.png" alt="Pasted image 20261225155904.png" width="354"><img alt="Pasted image 20261225155904.png" width="354" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/039338cb070974901f0150fb078387a8e9e25106.png"></span></p></div></div><div class="cv-node cv-file" style="left: 3518px; top: 5126px; width: 400px; height: 227px; --node-color: var(--cv-c6);"><div class="cv-file-label">34 - Mushroom Realm</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Pasted image 20261225163529.png" alt="Pasted image 20261225163529.png" width="354"><img alt="Pasted image 20261225163529.png" width="354" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/a5a5413a1f4d0b8b9df51287170b2de4fa102541.png"></span></p></div></div><div class="cv-node cv-file" style="left: 5144px; top: 5032px; width: 400px; height: 243px; --node-color: var(--cv-c1);"><div class="cv-file-label">27 - Devil's Current</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Pasted image 20261225133657.png" alt="Pasted image 20261225133657.png" width="354"><img alt="Pasted image 20261225133657.png" width="354" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/b2239ebc8986df16a305cd162466ed7885bc9497.png"></span></p></div></div><div class="cv-node cv-file" style="left: 5146px; top: 5419px; width: 400px; height: 243px; --node-color: var(--cv-c1);"><div class="cv-file-label">26 - The Sludge</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Pasted image 20261225133411.png" alt="Pasted image 20261225133411.png" width="354"><img alt="Pasted image 20261225133411.png" width="354" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/5897a566fb28f825e63765663f102ac4f55f75dc.png"></span></p></div></div><div class="cv-node cv-file cv-image" style="left: 5144px; top: 4752px; width: 400px; height: 197px; --node-color: var(--cv-c1);"><div class="cv-file-label">Pasted image 20261225133831.png</div><img src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/b1aa25c4698556963d8aa71b7fb2011fecdc733e.png" alt="Pasted image 20261225133831.png"></div><div class="cv-node cv-text" style="left: 5560px; top: 4735px; width: 96px; height: 50px; --node-color: var(--cv-c1);"><div class="cv-body markdown-rendered"><p dir="auto">Death</p></div></div><div class="cv-node cv-file" style="left: 4848px; top: 4460px; width: 400px; height: 249px; --node-color: var(--cv-c1);"><div class="cv-file-label">28 - Deathslide</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Pasted image 20261225134310.png" alt="Pasted image 20261225134310.png" width="354"><img alt="Pasted image 20261225134310.png" width="354" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/c1dc37b36ee8bad584f5d0fd3b8ca56151b9e700.png"></span></p></div></div><div class="cv-node cv-file" style="left: 4368px; top: 5535px; width: 400px; height: 256px; --node-color: var(--cv-c1);"><div class="cv-file-label">25 - Flooded Crawl</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Pasted image 20261225205631.png" alt="Pasted image 20261225205631.png" width="354"><img alt="Pasted image 20261225205631.png" width="354" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/a96cabc0da8b8d953f9885ce788f42edf1c1eda2.png"></span></p></div></div><div class="cv-node cv-file" style="left: 4368px; top: 4912px; width: 400px; height: 248px; --node-color: var(--cv-c1);"><div class="cv-file-label">31 - Cramped Depths</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Pasted image 20261225135857.png" alt="Pasted image 20261225135857.png" width="354"><img alt="Pasted image 20261225135857.png" width="354" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/ff43f4beaafa174ef880899aeefe0f16382b3053.png"></span></p></div></div><div class="cv-node cv-file cv-image" style="left: 5790px; top: 5160px; width: 334px; height: 272px; --node-color: #427194;"><div class="cv-file-label">Pasted image 20261225143808.png</div><img src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/b5db9e3355db35349511e632b046625b7e4c8c63.png" alt="Pasted image 20261225143808.png"></div><div class="cv-node cv-file" style="left: 5757px; top: 5516px; width: 400px; height: 237px; --node-color: #427194;"><div class="cv-file-label">19 - The Abandoned Factory</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Pasted image 20261225142937.png" alt="Pasted image 20261225142937.png" width="354"><img alt="Pasted image 20261225142937.png" width="354" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/9f82d01b1288861e08ec5c25928ac4b7edeebeaf.png"></span></p></div></div><div class="cv-node cv-file cv-image" style="left: 6477px; top: 3838px; width: 400px; height: 347px; --node-color: #427194;"><div class="cv-file-label">Pasted image 20261225153540.png</div><img src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/d32bba1f19f3172479acb0b7f9358bb56afef463.png" alt="Pasted image 20261225153540.png"></div><div class="cv-node cv-file" style="left: 6457px; top: 4264px; width: 440px; height: 240px; --node-color: #427194;"><div class="cv-file-label">22 - The Flooded Pump Chamber</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Pasted image 20261225144241.png" alt="Pasted image 20261225144241.png" width="394"><img alt="Pasted image 20261225144241.png" width="394" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/e6ea6f0b34378c0c516438a687d90a0a6a14fd1c.png"></span></p></div></div><div class="cv-node cv-file" style="left: 6477px; top: 4584px; width: 400px; height: 242px; --node-color: #427194;"><div class="cv-file-label">21 - The Drainage Control</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Pasted image 20261225144022.png" alt="Pasted image 20261225144022.png" width="354"><img alt="Pasted image 20261225144022.png" width="354" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/d8161bdaa0e3907f42e8a64f1712c2df888d282e.png"></span></p></div></div><div class="cv-node cv-file" style="left: 6477px; top: 4904px; width: 400px; height: 256px; --node-color: #427194;"><div class="cv-file-label">20 - The Drainage Tunnel</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Pasted image 20261225143853.png" alt="Pasted image 20261225143853.png" width="354"><img alt="Pasted image 20261225143853.png" width="354" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/cf29ae656d12521133539f601b08af155d0221b4.png"></span></p></div></div><div class="cv-node cv-text" style="left: 6627px; top: 3678px; width: 101px; height: 50px; --node-color: #427194;"><div class="cv-body markdown-rendered"><p dir="auto">Camera</p></div></div><div class="cv-node cv-file cv-image" style="left: 5760px; top: 4671px; width: 397px; height: 247px; --node-color: #427194;"><div class="cv-file-label">Pasted image 20261225144832.png</div><img src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/be6bd51cf413cae21a8810f7bf2e94fbb90c15e4.png" alt="Pasted image 20261225144832.png"></div><div class="cv-node cv-text" style="left: 5582px; top: 4584px; width: 208px; height: 57px; --node-color: #4d903f;"><div class="cv-body markdown-rendered"><p dir="auto">Silo Access Key A</p></div></div><div class="cv-node cv-file cv-image" style="left: 4747px; top: 5825px; width: 399px; height: 222px; --node-color: var(--cv-c1);"><div class="cv-file-label">Pasted image 20261225133155.png</div><img src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/4326ec82052083b185cd2f41660ad579a47a2fb3.png" alt="Pasted image 20261225133155.png"></div><div class="cv-node cv-file cv-image" style="left: 4848px; top: 8054px; width: 417px; height: 200px; --node-color: #544735;"><div class="cv-file-label">Pasted image 20261224212612.png</div><img src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/2dda271b280de1b96ff6cf34ac67b24f0e20e33c.png" alt="Pasted image 20261224212612.png"></div><div class="cv-node cv-text" style="left: 4655px; top: 8054px; width: 113px; height: 50px; --node-color: #544735;"><div class="cv-body markdown-rendered"><p dir="auto">Chest</p></div></div><div class="cv-node cv-file cv-image" style="left: 4513px; top: 8308px; width: 418px; height: 220px; --node-color: #544735;"><div class="cv-file-label">Pasted image 20261224212441.png</div><img src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/8527f0b3d22485b6fa7f5b91e5aa0a99adabfd6e.png" alt="Pasted image 20261224212441.png"></div><div class="cv-node cv-file cv-image" style="left: 5367px; top: 7622px; width: 400px; height: 302px; --node-color: #544735;"><div class="cv-file-label">Pasted image 20261224224519.png</div><img src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/464f87c2e39d098afabf6ffa644addc6bcd9bfc1.png" alt="Pasted image 20261224224519.png"></div><div class="cv-node cv-file" style="left: 5757px; top: 5853px; width: 400px; height: 240px; --node-color: #427194;"><div class="cv-file-label">18 - The Drowned Workings</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Pasted image 20261225142322.png" alt="Pasted image 20261225142322.png" width="354"><img alt="Pasted image 20261225142322.png" width="354" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/0a3623a945931b37ea04d936321f18ca0ade3ef4.png"></span></p></div></div><div class="cv-node cv-file cv-image" style="left: 4981px; top: 7381px; width: 400px; height: 191px; --node-color: #acf2fe;"><div class="cv-file-label">Pasted image 20261224214402.png</div><img src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/6b505155a9782c407897d8e5e55092320ec5daec.png" alt="Pasted image 20261224214402.png"></div><div class="cv-node cv-text" style="left: 4698px; top: 7356px; width: 140px; height: 50px; --node-color: #acf2fe;"><div class="cv-body markdown-rendered"><p dir="auto">Frost Beacon</p></div></div><div class="cv-node cv-file cv-image" style="left: 4254px; top: 7122px; width: 399px; height: 242px; --node-color: #544735;"><div class="cv-file-label">Pasted image 20261224230303.png</div><img src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/43f0274131989f9de99a5c3315896212cfe317fa.png" alt="Pasted image 20261224230303.png"></div><div class="cv-node cv-file cv-image" style="left: 3528px; top: 7028px; width: 400px; height: 187px; --node-color: var(--cv-c2);"><div class="cv-file-label">Pasted image 20261224230603.png</div><img src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/102cb49a02ae4ee616d5574b3e28371c9c68c1f4.png" alt="Pasted image 20261224230603.png"></div><div class="cv-node cv-file cv-image" style="left: 4768px; top: 7768px; width: 400px; height: 156px; --node-color: #544735;"><div class="cv-file-label">Pasted image 20261224213004.png</div><img src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/6a474d58340cf08ba3b1d2eb5cbc3f319763c6a4.png" alt="Pasted image 20261224213004.png"></div><div class="cv-node cv-file" style="left: 3988px; top: 7980px; width: 400px; height: 228px; --node-color: #544735;"><div class="cv-file-label">3 - Mineshaft</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Pasted image 20261224202116.png" alt="Pasted image 20261224202116.png" width="372"><img alt="Pasted image 20261224202116.png" width="372" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/6e53124bd5fe0ca52465d8ef506df221db1b26b4.png"></span></p></div></div><div class="cv-node cv-file" style="left: 3528px; top: 8576px; width: 396px; height: 220px;"><div class="cv-file-label">1 - Tutorial Camp</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Tutorial0.png" alt="Tutorial0.png" width="587"><img alt="Tutorial0.png" width="587" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/01205fb5babe9daf1466b7c5b11d51dcf74a0361.png"></span></p></div></div><div class="cv-node cv-file cv-image" style="left: 3989px; top: 7708px; width: 399px; height: 162px; --node-color: #544735;"><div class="cv-file-label">Pasted image 20261224214137.png</div><img src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/87c998d19c92843f784e41fc05720c799def2b1f.png" alt="Pasted image 20261224214137.png"></div><div class="cv-node cv-file" style="left: 4008px; top: 8628px; width: 400px; height: 220px;"><div class="cv-file-label">2 - Base Camp</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Pasted image 20261224200438.png" alt="Pasted image 20261224200438.png" width="587"><img alt="Pasted image 20261224200438.png" width="587" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/1873fde81cf0ba4eeda5e535a693fec85ffd08e6.png"></span></p></div></div><div class="cv-node cv-file cv-image" style="left: 3989px; top: 7462px; width: 399px; height: 152px; --node-color: #544735;"><div class="cv-file-label">Pasted image 20261224225733.png</div><img src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/d3cda36fd8834bb47460c800c94a477c2591ed4a.png" alt="Pasted image 20261224225733.png"></div><div class="cv-node cv-text" style="left: 3939px; top: 7213px; width: 250px; height: 60px; --node-color: #544735;"><div class="cv-body markdown-rendered"><p dir="auto">Chest</p></div></div><div class="cv-node cv-file" style="left: 3488px; top: 7678px; width: 400px; height: 223px; --node-color: #544735;"><div class="cv-file-label">4 - The Streambed Gorge</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Pasted image 20261225002643.png" alt="Pasted image 20261225002643.png" width="353"><img alt="Pasted image 20261225002643.png" width="353" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/8c8b7d14f1c004eab76edf49e98b0900171efc24.png"></span></p></div></div><div class="cv-node cv-file cv-image" style="left: 3608px; top: 6642px; width: 361px; height: 231px; --node-color: var(--cv-c2);"><div class="cv-file-label">Underground Suite.png</div><img src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/68fcf690b7248dd28db5fb26cd22e111d0b4b023.png" alt="Underground Suite.png"></div><div class="cv-node cv-file cv-image" style="left: 5152px; top: 6680px; width: 538px; height: 194px; --node-color: #acf2fe;"><div class="cv-file-label">Pasted image 20261224225121.png</div><img src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/dac8926b179c0c5b2e44c0de64b3bbde93563c8b.png" alt="Pasted image 20261224225121.png"></div><div class="cv-node cv-text" style="left: 5546px; top: 7112px; width: 144px; height: 50px; --node-color: #acf2fe;"><div class="cv-body markdown-rendered"><p dir="auto">Frost Beacon</p></div></div><div class="cv-node cv-file cv-image" style="left: 5418px; top: 7242px; width: 399px; height: 164px; --node-color: #acf2fe;"><div class="cv-file-label">Pasted image 20261224214814.png</div><img src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/6358e5eb4ff90faed1c0bd434185c475bb6b6c7f.png" alt="Pasted image 20261224214814.png"></div><div class="cv-node cv-file" style="left: 5098px; top: 6247px; width: 400px; height: 243px; --node-color: #427194;"><div class="cv-file-label">17 - The Flooded Junction</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Pasted image 20261225133116.png" alt="Pasted image 20261225133116.png"><img alt="Pasted image 20261225133116.png" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/a636bcd564849a1a8108659ea3c9fcfdddeea34b.png"></span></p></div></div><div class="cv-node cv-file" style="left: 4313px; top: 6631px; width: 401px; height: 243px; --node-color: var(--cv-c2);"><div class="cv-file-label">16 - The Ravine</div><div class="cv-body markdown-rendered"><p dir="auto"><span class="internal-embed media-embed image-embed is-loaded" src="Pasted image 20261224225912.png" alt="Pasted image 20261224225912.png" width="355"><img alt="Pasted image 20261224225912.png" width="355" src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/4554575b1626c500f7cd514bda36f4407f925030.png"></span></p></div></div><div class="cv-node cv-text" style="left: 5878px; top: 7295px; width: 148px; height: 58px; --node-color: #acf2fe;"><div class="cv-body markdown-rendered"><p dir="auto">Frost Beacon</p></div></div><div class="cv-node cv-file cv-image" style="left: 4898px; top: 6949px; width: 400px; height: 375px; --node-color: #acf2fe;"><div class="cv-file-label">Frost Door.png</div><img src="https://nakaz4096.github.io/obsidian-shared-notes/notes/assets/fcfd95c7317fef07fe8dcee9fba41a6b79fdd8cc.png" alt="Frost Door.png"></div><div class="cv-edge-label" style="left: 6436.23px; top: 3857.25px; --edge-color: #427194;">Faster</div><div class="cv-edge-label" style="left: 4152.25px; top: 6478.5px; --edge-color: var(--cv-c2);">Rope</div></div></div></article>
+</main>
+
+<footer class="cmds-meta">
+	
+	<a href="https://cmdspace.work" target="_blank" rel="noopener"><img src="https://cmdspace.work/assets/logos/cmds-logo-round.png" alt="CMDSPACE"></a>
+	<span>Shared via <a href="https://github.com/johnfkoo951/cmds-share" target="_blank" rel="noopener">CMDS Share</a></span>
+	<span class="cmds-theme-note">Theme: CMDS</span>
+	
+</footer>
+
+
+
+
+
+
+
+<script type="module">
+(async function() {
+	// mermaid sources travel base64-encoded in data-mmd. Renderer (setting "Diagram renderer"):
+	// Pele, pinned + SRI, themeable SVG, with a per-diagram Mermaid fallback; or Mermaid only.
+	if (document.getElementById('encrypted-data') && !window.__cmdsReady) {
+		await new Promise(function(r) { document.addEventListener('cmds-content-ready', r, { once: true }); });
+	}
+	var containers = Array.from(document.querySelectorAll('.mermaid-container[data-mmd]'));
+	if (!containers.length) return;
+	function decode(b64) {
+		var bin = atob(b64); var bytes = new Uint8Array(bin.length);
+		for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+		return new TextDecoder().decode(bytes);
+	}
+	var sources = containers.map(function(d) { return decode(d.getAttribute('data-mmd')); });
+	function showSource(el, src) {
+		var pre = document.createElement('pre');
+		pre.textContent = src;
+		el.innerHTML = '';
+		el.appendChild(pre);
+	}
+	var queue = [];   // indexes left for Mermaid
+	if ("pele" === 'pele' && window.cmdsPele) {
+		if (!window.pele) {
+			queue = containers.map(function(_, i) { return i; });
+		} else {
+			await Promise.all(containers.map(function(el, i) {
+				return new Promise(function(done) {
+					var settled = false;
+					function finish(ok) {
+						if (settled) return;
+						settled = true;
+						if (!ok) {
+							try { if (el.__cmdsPele) el.__cmdsPele.destroy(); } catch (e) {}
+							el.classList.remove('cmds-pele');
+							['data-cp-theme', 'role', 'aria-label'].forEach(function(a) { el.removeAttribute(a); });
+							queue.push(i);
+						}
+						done();
+					}
+					try {
+						window.cmdsPele.mount(el, sources[i], {
+							profile: 'screen', theme: 'auto',
+							onRender: function() { finish(true); },
+							onError: function() { finish(false); }
+						});
+					} catch (e) { finish(false); }
+					setTimeout(function() { finish(!!el.querySelector('svg.pele')); }, 4000);
+				});
+			}));
+		}
+	} else {
+		queue = containers.map(function(_, i) { return i; });
+	}
+	if (!queue.length) return;
+	queue.sort(function(a, b) { return a - b; });
+	var mermaid;
+	try {
+		mermaid = (await import('https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.esm.min.mjs')).default;
+	} catch (e) {
+		queue.forEach(function(i) { showSource(containers[i], sources[i]); });
+		return;
+	}
+	var seq = 0;
+	async function renderAll() {
+		var dark = document.documentElement.dataset.theme === 'dark';
+		mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'neutral', securityLevel: 'strict', suppressErrorRendering: true });
+		for (var k = 0; k < queue.length; k++) {
+			var i = queue[k], id = 'cmds-mmd-' + i + '-' + (seq++);
+			try {
+				var out = await mermaid.render(id, sources[i]);
+				containers[i].innerHTML = out.svg;
+			} catch (e) {
+				// a failed render can leave its scratch nodes (and an error drawing) at the end of <body>
+				['d' + id, id].forEach(function(x) { var n = document.getElementById(x); if (n) n.remove(); });
+				showSource(containers[i], sources[i]);
+			}
+		}
+	}
+	await renderAll();
+	new MutationObserver(function() { renderAll(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+})();
+</script>
+
+
+<script>
+(function() {
+	var icon = document.getElementById('themeIcon');
+	var SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>';
+	var MOON = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+	function paint(theme) {
+		if (icon) icon.innerHTML = theme === 'dark' ? MOON : SUN;
+	}
+	var btn = document.getElementById('themeToggle');
+	if (btn) btn.addEventListener('click', function() {
+		var next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+		document.documentElement.dataset.theme = next;
+		try { localStorage.setItem('cmds-theme', next); } catch(e) {}
+		paint(next);
+	});
+	paint(document.documentElement.dataset.theme || 'light');
+})();
+</script>
+
+<script>
+(function() {
+	var badge = document.getElementById('expiryBadge');
+	if (!badge) return;
+	var ts = Number(badge.getAttribute('data-expires'));
+	if (!ts) return;
+	var ko = badge.getAttribute('data-lang') === 'ko';
+	var text = document.getElementById('expiryText');
+	function render() {
+		var msLeft = ts - Date.now();
+		var d = new Date(ts);
+		var dateStr = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+		if (msLeft <= 0) {
+			text.textContent = ko ? '만료됨' : 'Expired';
+			badge.classList.add('b-expired');
+			// file-hosting backends (GitHub Pages, NAS…) have no server to
+			// 410 an expired share — hide the body here as a soft tombstone
+			var body = document.getElementById('note-content');
+			if (body && !body.dataset.tombstoned) {
+				body.dataset.tombstoned = '1';
+				body.innerHTML = '<p class="cmds-loading">' + (ko ? '이 공유는 만료되었습니다.' : 'This shared note has expired.') + '</p>';
+				var toc = document.getElementById('tocToggle'); if (toc) toc.hidden = true;
+				['mdCopy', 'mdDownload'].forEach(function(id) { var b = document.getElementById(id); if (b) b.hidden = true; });
+			}
+		} else {
+			// calendar-date diff, so "D-1" flips at midnight, not at share-time+24h
+			var now = new Date();
+			var days = Math.round(
+				(new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() -
+				 new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()) / 86400000
+			);
+			var count = days <= 0 ? (ko ? '오늘 만료' : 'expires today') : 'D-' + days;
+			text.textContent = (ko ? dateStr + ' 만료 · ' : 'Expires ' + dateStr + ' · ') + count;
+			if (days <= 3) badge.classList.add('b-soon');
+		}
+		badge.hidden = false;
+	}
+	render();
+	// keep honest across long-lived tabs (midnight rollover)
+	setInterval(render, 60 * 60 * 1000);
+})();
+</script>
+
+
+<script>
+(function() {
+	var PANELS = { toc: 'tocPanel', graph: 'graphPanel' };
+	var hasToc = false, hasGraph = false;
+
+	function docked() { return document.body.classList.contains('cmds-docked'); }
+
+	function setPanel(name, open) {
+		Object.keys(PANELS).forEach(function(k) {
+			var on = k === name ? open : false;
+			document.getElementById(PANELS[k]).classList.toggle('open', on);
+			document.getElementById(k + 'Toggle').classList.toggle('active', on);
+			try { localStorage.setItem('cmds-panel-' + k, on ? '1' : '0'); } catch(e) {}
+		});
+		if (name === 'graph' && open) requestAnimationFrame(function() { relayoutGraph(); });
+	}
+	function wireToggle(name) {
+		document.getElementById(name + 'Toggle').addEventListener('click', function() {
+			var isOpen = document.getElementById(PANELS[name]).classList.contains('open');
+			setPanel(name, !isOpen);
+		});
+	}
+
+	function setDock(on) {
+		if (on && window.innerWidth <= 1100) on = false;
+		var dock = document.getElementById('sideDock');
+		var toc = document.getElementById('tocPanel');
+		var graph = document.getElementById('graphPanel');
+		document.body.classList.toggle('cmds-docked', on);
+		if (on) {
+			Object.keys(PANELS).forEach(function(k) {
+				document.getElementById(PANELS[k]).classList.remove('open');
+				document.getElementById(k + 'Toggle').classList.remove('active');
+			});
+			if (hasToc) dock.appendChild(toc);
+			if (hasGraph) dock.appendChild(graph);
+			dock.hidden = false;
+		} else {
+			dock.hidden = true;
+			document.body.appendChild(toc);
+			document.body.appendChild(graph);
+		}
+		try { localStorage.setItem('cmds-dock', on ? '1' : '0'); } catch(e) {}
+		if (hasGraph) requestAnimationFrame(function() { relayoutGraph(); });
+	}
+
+	function headings() {
+		// headings inside canvas cards are card content, not document structure
+		return Array.prototype.filter.call(
+			document.querySelectorAll('#note-content h1, #note-content h2, #note-content h3, #note-content h4'),
+			function(h) { return !h.closest('.cmds-canvas'); }
+		);
+	}
+
+	function assignHeadingIds() {
+		var used = {};
+		headings().forEach(function(h) {
+			var text = (h.textContent || '').trim();
+			if (!text || h.id) return;
+			var slug = text.toLowerCase().replace(/[^0-9a-z\uAC00-\uD7A3\u3131-\u318E\s-]/g, '').replace(/\s+/g, '-') || 'section';
+			if (used[slug] != null) { used[slug]++; slug = slug + '-' + used[slug]; } else { used[slug] = 0; }
+			h.id = slug;
+		});
+	}
+
+	function buildToc() {
+		var list = document.getElementById('tocList');
+		list.innerHTML = '';
+		headings().forEach(function(h) {
+			var text = (h.textContent || '').trim();
+			if (!text || !h.id) return;
+			var a = document.createElement('a');
+			a.href = '#' + h.id;
+			a.textContent = text;
+			a.className = 'toc-' + h.tagName.toLowerCase();
+			a.title = text;
+			list.appendChild(a);
+		});
+		return list.children.length >= 2;
+	}
+
+	// highlight the section currently in view (and keep it visible in a scrolling TOC)
+	function scrollSpy() {
+		var links = document.querySelectorAll('#tocList a');
+		if (!links.length) return;
+		var map = {};
+		links.forEach(function(a) { map[decodeURIComponent(a.hash.slice(1))] = a; });
+		var obs = new IntersectionObserver(function(entries) {
+			entries.forEach(function(en) {
+				if (!en.isIntersecting) return;
+				links.forEach(function(a) { a.classList.remove('active'); });
+				var a = map[en.target.id];
+				if (a) {
+					a.classList.add('active');
+					if (a.scrollIntoView) a.scrollIntoView({ block: 'nearest' });
+				}
+			});
+		}, { rootMargin: '0px 0px -75% 0px' });
+		headings().forEach(function(h) { if (h.id) obs.observe(h); });
+	}
+
+	var ICON_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4.5A2.5 2.5 0 0 1 2 12.5v-8A2.5 2.5 0 0 1 4.5 2h8A2.5 2.5 0 0 1 15 4.5V5"/></svg>';
+	var ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+	var ICON_LINK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
+
+	function enhanceCodeBlocks() {
+		document.querySelectorAll('#note-content pre').forEach(function(pre) {
+			if (pre.querySelector('.code-copy')) return;
+			var code = pre.querySelector('code');
+			var langMatch = ((code ? code.className : '') + ' ' + pre.className).match(/language-([a-z0-9+#-]+)/i);
+			if (langMatch && langMatch[1] !== 'undefined') pre.setAttribute('data-lang', langMatch[1]);
+			var btn = document.createElement('button');
+			btn.className = 'code-copy';
+			btn.setAttribute('aria-label', 'Copy code');
+			btn.innerHTML = ICON_COPY;
+			btn.addEventListener('click', function() {
+				var code = pre.querySelector('code');
+				var textToCopy = (code || pre).innerText.replace(/\n$/, '');
+				navigator.clipboard.writeText(textToCopy).then(function() {
+					btn.innerHTML = ICON_CHECK;
+					btn.classList.add('copied');
+					setTimeout(function() { btn.innerHTML = ICON_COPY; btn.classList.remove('copied'); }, 1500);
+				});
+			});
+			pre.appendChild(btn);
+		});
+	}
+
+	// foldable callouts ("> [!tip]-") render collapsed with inline display:none
+	function foldableCallouts() {
+		document.querySelectorAll('#note-content .callout.is-collapsible > .callout-title').forEach(function(title) {
+			if (title.dataset.cmdsFold) return;
+			title.dataset.cmdsFold = '1';
+			title.addEventListener('click', function() {
+				var callout = title.parentElement;
+				var content = callout.querySelector(':scope > .callout-content');
+				var collapsed = callout.classList.toggle('is-collapsed');
+				if (content) content.style.display = collapsed ? 'none' : '';
+				var fold = title.querySelector('.callout-fold');
+				if (fold) fold.classList.toggle('is-collapsed', collapsed);
+			});
+		});
+	}
+
+	// hover link icon on headings — click copies the deep link
+	function headingAnchors() {
+		headings().forEach(function(h) {
+			if (!h.id || h.querySelector('.h-anchor')) return;
+			var a = document.createElement('a');
+			a.className = 'h-anchor';
+			a.href = '#' + h.id;
+			a.setAttribute('aria-label', 'Copy link to section');
+			a.innerHTML = ICON_LINK;
+			a.addEventListener('click', function(e) {
+				e.preventDefault();
+				history.replaceState(null, '', '#' + h.id);
+				try { navigator.clipboard.writeText(location.href.split('#')[0] + '#' + h.id); } catch(err) {}
+				h.scrollIntoView({ behavior: 'smooth' });
+			});
+			h.appendChild(a);
+		});
+	}
+
+	// ══════════ markdown source tools (copy / download) ══════════
+	function mdSource() {
+		if (window.__cmdsMd != null) return window.__cmdsMd; // decrypted payload
+		var el = document.getElementById('md-source');
+		if (!el) return null;
+		try {
+			var bin = atob(el.textContent.trim());
+			var bytes = new Uint8Array(bin.length);
+			for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+			return new TextDecoder().decode(bytes);
+		} catch(e) { return null; }
+	}
+
+	function wireMdTools() {
+		var md = mdSource();
+		if (md == null) return;
+		var copyBtn = document.getElementById('mdCopy');
+		var dlBtn = document.getElementById('mdDownload');
+		if (copyBtn) {
+			copyBtn.hidden = false;
+			var idle = copyBtn.innerHTML;
+			copyBtn.addEventListener('click', function() {
+				navigator.clipboard.writeText(md).then(function() {
+					copyBtn.innerHTML = ICON_CHECK;
+					copyBtn.classList.add('active');
+					setTimeout(function() { copyBtn.innerHTML = idle; copyBtn.classList.remove('active'); }, 1500);
+				});
+			});
+		}
+		if (dlBtn) {
+			dlBtn.hidden = false;
+			dlBtn.addEventListener('click', function() {
+				var name = (document.title || 'note').replace(/[\\/:*?"<>|]/g, '-').trim() || 'note';
+				var blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+				var url = URL.createObjectURL(blob);
+				var a = document.createElement('a');
+				a.href = url;
+				a.download = name + '.md';
+				document.body.appendChild(a);
+				a.click();
+				a.remove();
+				setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+			});
+		}
+	}
+
+	// ══════════ interactive force-directed local graph ══════════
+	var G = null; // { data, pts, adj, deg, W, H, k, tx, ty, hover }
+
+	function readGraphData() {
+		var dataEl = document.getElementById('graph-data');
+		if (!dataEl) return null;
+		var g;
+		try { g = JSON.parse(dataEl.textContent); } catch(e) { return null; }
+		if (!g.nodes || g.nodes.length < 2) return null;
+		return g;
+	}
+
+	function runLayout(g, W, H) {
+		var N = g.nodes.length;
+		var pts = g.nodes.map(function(n, i) {
+			var a = i * 2.399963;
+			var r = n.level === 0 ? 0 : (n.level === 1 ? 0.35 : 0.7) * Math.min(W, H) / 2;
+			return { x: W / 2 + r * Math.cos(a), y: H / 2 + r * Math.sin(a), vx: 0, vy: 0 };
+		});
+		var SPRING = 0.03, REST = Math.min(W, H) / 3.2, REPEL = Math.min(W, H) * 55, GRAV = 0.008;
+		for (var it = 0; it < 300; it++) {
+			var damp = 0.85 * (1 - it / 340);
+			for (var i = 0; i < N; i++) {
+				for (var j = i + 1; j < N; j++) {
+					var dx = pts[j].x - pts[i].x, dy = pts[j].y - pts[i].y;
+					var d2 = dx * dx + dy * dy + 0.01, d = Math.sqrt(d2);
+					var f = Math.min(REPEL / d2, 8);
+					var fx = (dx / d) * f, fy = (dy / d) * f;
+					pts[i].vx -= fx; pts[i].vy -= fy;
+					pts[j].vx += fx; pts[j].vy += fy;
+				}
+			}
+			g.edges.forEach(function(e) {
+				var a = pts[e[0]], b = pts[e[1]];
+				var dx = b.x - a.x, dy = b.y - a.y;
+				var d = Math.sqrt(dx * dx + dy * dy) + 0.01;
+				var f = SPRING * (d - REST);
+				var fx = (dx / d) * f, fy = (dy / d) * f;
+				a.vx += fx; a.vy += fy;
+				b.vx -= fx; b.vy -= fy;
+			});
+			for (var k2 = 0; k2 < N; k2++) {
+				pts[k2].vx += (W / 2 - pts[k2].x) * GRAV;
+				pts[k2].vy += (H / 2 - pts[k2].y) * GRAV;
+				pts[k2].x += pts[k2].vx * damp;
+				pts[k2].y += pts[k2].vy * damp;
+				pts[k2].vx *= 0.6; pts[k2].vy *= 0.6;
+			}
+			pts[0].x = W / 2; pts[0].y = H / 2; pts[0].vx = 0; pts[0].vy = 0;
+		}
+		var minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+		pts.forEach(function(pt) {
+			minX = Math.min(minX, pt.x); maxX = Math.max(maxX, pt.x);
+			minY = Math.min(minY, pt.y); maxY = Math.max(maxY, pt.y);
+		});
+		var M = 30;
+		var sx = (W - M * 2) / Math.max(maxX - minX, 1), sy = (H - M * 2) / Math.max(maxY - minY, 1);
+		var sc = Math.min(sx, sy, 1.5);
+		pts.forEach(function(pt) {
+			pt.x = M + (pt.x - minX) * sc + (W - M * 2 - (maxX - minX) * sc) / 2;
+			pt.y = M + (pt.y - minY) * sc + (H - M * 2 - (maxY - minY) * sc) / 2;
+		});
+		return pts;
+	}
+
+	function canvasSize() {
+		var canvas = document.getElementById('graphCanvas');
+		var panel = document.getElementById('graphPanel');
+		var wasHidden = !panel.classList.contains('open') && !docked();
+		if (wasHidden) { panel.style.visibility = 'hidden'; panel.classList.add('open'); }
+		var W = Math.max(canvas.clientWidth || panel.clientWidth - 36, 200);
+		var H = docked() ? Math.max(canvas.clientHeight, 200) : 280;
+		if (wasHidden) { panel.classList.remove('open'); panel.style.visibility = ''; }
+		return { W: W, H: H };
+	}
+
+	function relayoutGraph() {
+		var data = G ? G.data : readGraphData();
+		if (!data) return;
+		var sz = canvasSize();
+		var adj = data.nodes.map(function() { return {}; });
+		var deg = data.nodes.map(function() { return 0; });
+		data.edges.forEach(function(e) {
+			adj[e[0]][e[1]] = true; adj[e[1]][e[0]] = true;
+			deg[e[0]]++; deg[e[1]]++;
+		});
+		G = {
+			data: data, adj: adj, deg: deg,
+			pts: runLayout(data, sz.W, sz.H),
+			W: sz.W, H: sz.H, k: 1, tx: 0, ty: 0, hover: -1,
+		};
+		renderGraph();
+	}
+
+	function renderGraph() {
+		if (!G) return;
+		var canvas = document.getElementById('graphCanvas');
+		var dpr = window.devicePixelRatio || 1;
+		canvas.width = G.W * dpr; canvas.height = G.H * dpr;
+		if (!docked()) canvas.style.height = G.H + 'px';
+		var ctx = canvas.getContext('2d');
+		ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+		ctx.clearRect(0, 0, G.W, G.H);
+
+		var css = getComputedStyle(document.documentElement);
+		var noteColor = css.getPropertyValue('--graph-note').trim() || css.getPropertyValue('--accent').trim();
+		var muted = css.getPropertyValue('--muted').trim();
+		var text = css.getPropertyValue('--text').trim();
+		var border = css.getPropertyValue('--border').trim();
+		var cardBg = css.getPropertyValue('--card-bg').trim();
+
+		var g = G.data, pts = G.pts, k = G.k, hover = G.hover;
+		var sx = function(pt) { return pt.x * k + G.tx; };
+		var sy = function(pt) { return pt.y * k + G.ty; };
+		var inHood = function(i) { return hover < 0 || i === hover || G.adj[hover][i]; };
+
+		g.edges.forEach(function(e) {
+			var touches = hover >= 0 && (e[0] === hover || e[1] === hover);
+			if (hover >= 0) {
+				ctx.globalAlpha = touches ? 0.95 : 0.08;
+				ctx.strokeStyle = touches ? muted : border;
+				ctx.lineWidth = touches ? 1.5 : 1;
+			} else {
+				ctx.globalAlpha = (g.nodes[e[0]].level === 2 || g.nodes[e[1]].level === 2) ? 0.45 : 0.8;
+				ctx.strokeStyle = border;
+				ctx.lineWidth = 1;
+			}
+			ctx.beginPath();
+			ctx.moveTo(sx(pts[e[0]]), sy(pts[e[0]]));
+			ctx.lineTo(sx(pts[e[1]]), sy(pts[e[1]]));
+			ctx.stroke();
+		});
+
+		var rOf = function(i) {
+			var base = i === 0 ? 7 : Math.min(3.2 + G.deg[i] * 0.6, 6.5);
+			return base * Math.pow(k, 0.75);
+		};
+		g.nodes.forEach(function(n, i) {
+			var dim = hover >= 0 ? (inHood(i) ? 1 : 0.14) : (n.level === 2 ? 0.65 : 1);
+			ctx.globalAlpha = dim;
+			ctx.fillStyle = n.type === 'tag' ? '#E985A2' : noteColor;
+			ctx.beginPath(); ctx.arc(sx(pts[i]), sy(pts[i]), rOf(i), 0, Math.PI * 2); ctx.fill();
+			if (i === hover) {
+				ctx.strokeStyle = text; ctx.lineWidth = 1.5;
+				ctx.beginPath(); ctx.arc(sx(pts[i]), sy(pts[i]), rOf(i) + 2.5, 0, Math.PI * 2); ctx.stroke();
+			}
+		});
+
+		// labels: center always; L1 at normal zoom; everything once zoomed in;
+		// hovering shows the whole neighborhood regardless of zoom
+		g.nodes.forEach(function(n, i) {
+			var show;
+			if (hover >= 0) show = inHood(i);
+			else show = i === 0 || (n.level === 1 && (k >= 1.05 || g.nodes.length <= 20)) || k >= 1.9 || g.nodes.length <= 12;
+			if (!show) return;
+			var fs = i === 0 || i === hover ? 11.5 : 10.5;
+			ctx.font = (i === 0 || i === hover ? 'bold ' : '') + fs + 'px -apple-system, sans-serif';
+			var label = n.label.length > 22 ? n.label.slice(0, 21) + '…' : n.label;
+			var tw = ctx.measureText(label).width;
+			var lx = Math.max(2, Math.min(G.W - tw - 2, sx(pts[i]) - tw / 2));
+			var ly = sy(pts[i]) + rOf(i) + fs + 2;
+			var alpha = hover >= 0 ? (inHood(i) ? 1 : 0) : (n.level === 2 && k < 2 ? 0.7 : 0.95);
+			ctx.globalAlpha = alpha * 0.8;
+			ctx.fillStyle = cardBg;
+			ctx.fillRect(lx - 3, ly - fs + 1, tw + 6, fs + 3);
+			ctx.globalAlpha = alpha;
+			ctx.fillStyle = i === 0 || i === hover ? text : muted;
+			ctx.fillText(label, lx, ly);
+		});
+		ctx.globalAlpha = 1;
+	}
+
+	function zoomBy(factor) {
+		if (!G) return;
+		var mx = G.W / 2, my = G.H / 2;
+		var nk = Math.max(0.35, Math.min(4.5, G.k * factor));
+		factor = nk / G.k;
+		G.tx = mx - (mx - G.tx) * factor;
+		G.ty = my - (my - G.ty) * factor;
+		G.k = nk;
+		renderGraph();
+	}
+
+	function wireGraphInteraction() {
+		var canvas = document.getElementById('graphCanvas');
+		var dragging = false, moved = false, lastX = 0, lastY = 0;
+
+		document.getElementById('gZoomIn').addEventListener('click', function() { zoomBy(1.35); });
+		document.getElementById('gZoomOut').addEventListener('click', function() { zoomBy(1 / 1.35); });
+		document.getElementById('gReset').addEventListener('click', function() {
+			if (G) { G.k = 1; G.tx = 0; G.ty = 0; renderGraph(); }
+		});
+
+		function pick(mx, my) {
+			if (!G) return -1;
+			var best = -1, bestD = 12 * 12;
+			G.pts.forEach(function(pt, i) {
+				var dx = pt.x * G.k + G.tx - mx, dy = pt.y * G.k + G.ty - my;
+				var d = dx * dx + dy * dy;
+				if (d < bestD) { bestD = d; best = i; }
+			});
+			return best;
+		}
+		function pos(e) {
+			var r = canvas.getBoundingClientRect();
+			return { x: e.clientX - r.left, y: e.clientY - r.top };
+		}
+
+		canvas.addEventListener('wheel', function(e) {
+			if (!G) return;
+			e.preventDefault();
+			var m = pos(e);
+			var factor = Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.002));
+			var nk = Math.max(0.35, Math.min(4.5, G.k * factor));
+			factor = nk / G.k;
+			G.tx = m.x - (m.x - G.tx) * factor;
+			G.ty = m.y - (m.y - G.ty) * factor;
+			G.k = nk;
+			renderGraph();
+		}, { passive: false });
+
+		canvas.addEventListener('pointerdown', function(e) {
+			if (!G) return;
+			dragging = true; moved = false;
+			lastX = e.clientX; lastY = e.clientY;
+			canvas.classList.add('dragging');
+			canvas.setPointerCapture(e.pointerId);
+		});
+		canvas.addEventListener('pointermove', function(e) {
+			if (!G) return;
+			if (dragging) {
+				var dx = e.clientX - lastX, dy = e.clientY - lastY;
+				if (Math.abs(dx) + Math.abs(dy) > 2) moved = true;
+				G.tx += dx; G.ty += dy;
+				lastX = e.clientX; lastY = e.clientY;
+				renderGraph();
+			} else {
+				var m = pos(e);
+				var h = pick(m.x, m.y);
+				canvas.classList.toggle('on-node', h >= 0);
+				if (h !== G.hover) { G.hover = h; renderGraph(); }
+			}
+		});
+		canvas.addEventListener('pointerup', function(e) {
+			dragging = false;
+			canvas.classList.remove('dragging');
+			// double-click-ish: a clean click on empty space resets the view
+			if (!moved) {
+				var m = pos(e);
+				if (pick(m.x, m.y) < 0 && G.k !== 1) { G.k = 1; G.tx = 0; G.ty = 0; renderGraph(); }
+			}
+		});
+		canvas.addEventListener('pointerleave', function() {
+			if (G && G.hover !== -1) { G.hover = -1; renderGraph(); }
+			canvas.classList.remove('on-node');
+		});
+	}
+
+	function init() {
+		// start from a known-clean panel state before restoring preferences
+		document.body.classList.remove('cmds-docked');
+		document.getElementById('sideDock').hidden = true;
+		assignHeadingIds();
+		enhanceCodeBlocks();
+		headingAnchors();
+		foldableCallouts();
+		wireMdTools();
+		hasToc = buildToc();
+		if (hasToc) {
+			document.getElementById('tocToggle').hidden = false;
+			wireToggle('toc');
+			scrollSpy();
+		}
+		hasGraph = !!readGraphData();
+		if (hasGraph) {
+			document.getElementById('graphToggle').hidden = false;
+			wireToggle('graph');
+			wireGraphInteraction();
+			new MutationObserver(function() { renderGraph(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+			window.addEventListener('resize', function() {
+				if (docked() && window.innerWidth <= 1100) { setDock(false); return; }
+				if (docked()) requestAnimationFrame(function() { relayoutGraph(); });
+			});
+		}
+		if (hasToc || hasGraph) {
+			document.querySelectorAll('[data-pin]').forEach(function(btn) {
+				btn.addEventListener('click', function() { setDock(!docked()); });
+			});
+			// floating popups close on any click outside the card (docked stays put)
+			document.addEventListener('pointerdown', function(e) {
+				if (docked()) return;
+				if (e.target.closest('.side-panel, .side-tools')) return;
+				Object.keys(PANELS).forEach(function(k) {
+					if (document.getElementById(PANELS[k]).classList.contains('open')) setPanel(k, false);
+				});
+			});
+		}
+		try {
+			if (localStorage.getItem('cmds-dock') === '1' && (hasToc || hasGraph)) {
+				setDock(true);
+			} else if (localStorage.getItem('cmds-panel-toc') === '1' && hasToc) setPanel('toc', true);
+			else if (localStorage.getItem('cmds-panel-graph') === '1' && hasGraph) setPanel('graph', true);
+		} catch(e) {}
+	}
+
+	if (document.getElementById('encrypted-data') && !window.__cmdsReady) {
+		document.addEventListener('cmds-content-ready', init, { once: true });
+	} else {
+		init();
+	}
+})();
+</script>
+
+
+<script>
+(function() {
+	var ICONS = {
+		minus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg>',
+		plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+		fit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/></svg>',
+		full: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>'
+	};
+
+	function setup(root) {
+		var world = root.querySelector('.cmds-canvas-world');
+		if (!world) return;
+		var W = +root.getAttribute('data-w') || 1, H = +root.getAttribute('data-h') || 1;
+		var s = 1, tx = 0, ty = 0;
+		var ko = document.documentElement.lang === 'ko';
+
+		function apply() { world.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + s + ')'; }
+		function fit() {
+			var r = root.getBoundingClientRect();
+			s = Math.min(r.width / W, r.height / H, 1.2);
+			tx = (r.width - W * s) / 2; ty = (r.height - H * s) / 2;
+			apply();
+		}
+		function zoomAt(factor, cx, cy) {
+			var ns = Math.min(4, Math.max(0.08, s * factor));
+			tx = cx - (cx - tx) * (ns / s); ty = cy - (cy - ty) * (ns / s); s = ns;
+			apply();
+		}
+		function center() { var r = root.getBoundingClientRect(); return [r.width / 2, r.height / 2]; }
+
+		// size the viewport to the board's aspect ratio (within limits)
+		var width = root.getBoundingClientRect().width || 800;
+		root.style.height = Math.max(320, Math.min(window.innerHeight * 0.78, H * Math.min(width / W, 1) + 24)) + 'px';
+
+		var ui = document.createElement('div');
+		ui.className = 'cmds-canvas-ui';
+		[['minus', ko ? '축소' : 'Zoom out', function() { var c = center(); zoomAt(1 / 1.25, c[0], c[1]); }],
+		 ['plus', ko ? '확대' : 'Zoom in', function() { var c = center(); zoomAt(1.25, c[0], c[1]); }],
+		 ['fit', ko ? '화면에 맞추기' : 'Fit to view', fit],
+		 ['full', ko ? '전체 화면' : 'Fullscreen', function() {
+			if (document.fullscreenElement) document.exitFullscreen();
+			else if (root.requestFullscreen) root.requestFullscreen();
+		 }]].forEach(function(b) {
+			var btn = document.createElement('button');
+			btn.type = 'button'; btn.innerHTML = ICONS[b[0]]; btn.title = b[1]; btn.setAttribute('aria-label', b[1]);
+			btn.addEventListener('click', function(e) { e.stopPropagation(); b[2](); });
+			btn.addEventListener('pointerdown', function(e) { e.stopPropagation(); });
+			ui.appendChild(btn);
+		});
+		root.appendChild(ui);
+		var hint = document.createElement('div');
+		hint.className = 'cmds-canvas-hint';
+		hint.textContent = ko ? '드래그로 이동 · Ctrl/⌘ + 스크롤로 확대' : 'Drag to pan · Ctrl/⌘ + scroll to zoom';
+		root.appendChild(hint);
+
+		root.addEventListener('wheel', function(e) {
+			var r = root.getBoundingClientRect();
+			if (e.ctrlKey || e.metaKey) {
+				e.preventDefault();
+				zoomAt(Math.exp(-e.deltaY * 0.0022), e.clientX - r.left, e.clientY - r.top);
+			} else if (document.fullscreenElement === root) {
+				e.preventDefault();
+				tx -= e.deltaX; ty -= e.deltaY; apply();
+			}
+		}, { passive: false });
+
+		var pointers = {}, last = null, pinch = null;
+		root.addEventListener('pointerdown', function(e) {
+			// let text selection, links, and scrolling work inside cards
+			if (e.target.closest('.cv-body, a')) return;
+			pointers[e.pointerId] = [e.clientX, e.clientY];
+			root.setPointerCapture(e.pointerId);
+			root.classList.add('dragging');
+			last = [e.clientX, e.clientY];
+			hint.style.display = 'none';
+		});
+		root.addEventListener('pointermove', function(e) {
+			if (!pointers[e.pointerId]) return;
+			pointers[e.pointerId] = [e.clientX, e.clientY];
+			var ids = Object.keys(pointers);
+			if (ids.length === 2) {
+				var a = pointers[ids[0]], b = pointers[ids[1]];
+				var d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+				var r = root.getBoundingClientRect();
+				if (pinch) zoomAt(d / pinch, (a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top);
+				pinch = d;
+				return;
+			}
+			if (last) { tx += e.clientX - last[0]; ty += e.clientY - last[1]; apply(); }
+			last = [e.clientX, e.clientY];
+		});
+		function up(e) {
+			delete pointers[e.pointerId];
+			pinch = null;
+			var ids = Object.keys(pointers);
+			last = ids.length ? pointers[ids[0]] : null;
+			if (!ids.length) root.classList.remove('dragging');
+		}
+		root.addEventListener('pointerup', up);
+		root.addEventListener('pointercancel', up);
+		document.addEventListener('fullscreenchange', function() { requestAnimationFrame(fit); });
+		window.addEventListener('resize', function() { requestAnimationFrame(fit); });
+		fit();
+	}
+
+	function init() { document.querySelectorAll('#note-content .cmds-canvas').forEach(setup); }
+	if (document.getElementById('encrypted-data') && !window.__cmdsReady) {
+		document.addEventListener('cmds-content-ready', init, { once: true });
+	} else {
+		init();
+	}
+})();
+</script>
+
+
+</body>
+</html>
